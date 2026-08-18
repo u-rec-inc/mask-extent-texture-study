@@ -1,0 +1,75 @@
+schema_version: 1
+verified_on: "2026-08-17"
+redistributed: false
+notes:
+  - All weights are excluded from Git and release archives.
+  - SHA-256 values were verified against the files used for the reported runs.
+  - Third-party licenses remain controlling; see THIRD_PARTY_NOTICES.md.
+models:
+  fasterrcnn_resnet50_fpn_v2:
+    role: surrogate_and_evaluation
+    loader: torchvision.models.detection.fasterrcnn_resnet50_fpn_v2
+    package: {name: torchvision, version: "0.22.1+cu126"}
+    weights_enum: FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1
+    source_url: https://download.pytorch.org/models/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth
+    files:
+      - name: fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth
+        size_bytes: 175221657
+        sha256: dd69338a24b8d7381807e247652bdc356325bcbaf1cd3e092e00e0a1a58706bf
+    license_reference: https://github.com/pytorch/vision/blob/main/LICENSE
+
+  detr_resnet_50:
+    role: evaluation_holdout
+    loader: transformers.DetrForObjectDetection
+    package: {name: transformers, version: "5.5.0"}
+    reported_run_package: {name: transformers, version: "4.49.0"}
+    model_id: facebook/detr-resnet-50
+    revision: 1d5f47bd3bdd2c4bbfa585418ffe6da5028b4c0b
+    source_url: https://huggingface.co/facebook/detr-resnet-50/tree/1d5f47bd3bdd2c4bbfa585418ffe6da5028b4c0b
+    files:
+      - name: config.json
+        sha256: e7bcf3992363f27717a863f14b193140ad2e41d4338ee012730e58a92cae17e6
+      - name: model.safetensors
+        sha256: 830f5e2eeaada8c8c8281779dcc8ab12833972eb8514ed0a35be6c1d4420ad81
+      - name: preprocessor_config.json
+        sha256: 0673fea2a6d3cf92cdbab3c7426c0ecdf8a4729a2a4d5199033dcd66a2b8759b
+    compatibility_note: >-
+      Version 5.5.0 was validated to load these exact hashed artifacts and run
+      CPU inference. Its numerical outputs are not bit-for-bit identical to
+      the reported-run version, so thresholds and metrics must be regenerated.
+    license_reference: https://huggingface.co/facebook/detr-resnet-50
+
+  yolo26n:
+    role: evaluation_holdout
+    loader: ultralytics.YOLO
+    package: {name: ultralytics, version: "8.4.118"}
+    source_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt
+    local_path: models/yolo26n.pt
+    size_bytes: 5544453
+    sha256: 9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef
+    embedded_metadata:
+      date: "2025-12-15T06:36:05.381708"
+      ultralytics_version: "8.3.222"
+      license: "AGPL-3.0 (https://ultralytics.com/license)"
+      training_model: yolo26n-objv1-150.pt
+      training_data: coco.yaml
+      image_size: 640
+    license_reference: https://github.com/ultralytics/ultralytics/blob/main/LICENSE
+
+  yolov8n:
+    role: optimization_surrogate
+    loader: ultralytics.YOLO
+    package: {name: ultralytics, version: "8.4.118"}
+    source_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt
+    local_path: models/yolov8n.pt
+    size_bytes: 6549796
+    sha256: f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36
+    embedded_metadata:
+      date: "2022-12-30T00:12:08.084698"
+      ultralytics_version: "8.0.0.dev0"
+      license: "AGPL-3.0 License (https://ultralytics.com/license)"
+      training_model: yolov8n.yaml
+      training_data: coco.yaml
+      epochs: 500
+      image_size: 640
+    license_reference: https://github.com/ultralytics/ultralytics/blob/main/LICENSE

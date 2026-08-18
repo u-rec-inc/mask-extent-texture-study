@@ -1,0 +1,33 @@
+name: Commercial license inquiry
+description: Ask U-Rec Inc. about separate terms for commercial use (public form; no secrets).
+title: "[Commercial license] "
+labels:
+  - licensing
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Commercial permissions for this project are reviewed and granted by
+        U-Rec Inc. This issue is public. Do not include customer names,
+        credentials, confidential designs, pricing, or contract terms.
+  - type: input
+    id: organization
+    attributes:
+      label: Organization or individual
+      description: A public name is sufficient for the initial contact.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Intended use
+      description: Describe the product/service and whether software will be distributed.
+    validations:
+      required: true
+  - type: textarea
+    id: components
+    attributes:
+      label: Components
+      description: Identify the project components and third-party models you expect to use.
+    validations:
+      required: true

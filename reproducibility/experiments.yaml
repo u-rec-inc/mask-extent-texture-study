@@ -1,0 +1,201 @@
+schema_version: 1
+verified_on: "2026-08-17"
+source_note: >-
+  R-0012 and R-0016 retain reviewed plan examples under examples/plans.
+  Later human-driven plans are materialized from the parameter groups below.
+  Run records and reported metrics are intentionally not distributed in this
+  code-only repository.
+artifact_policy: generated_outputs_are_not_versioned
+fixed_inputs:
+  random_seed_base: 20260812
+  individuals: 5  # legacy plan field: cyclic pattern slots, not identified people
+  split: dev
+  evaluator_config: evaluator/evaluator_config.yaml
+  calibration_thresholds: evaluator/calibration_thresholds.json
+  texture_and_compositor_config: experiments/configs/default.yaml
+generator_parameter_sets:
+  yolo_4000:
+    surrogate: yolov8n
+    steps: 4000
+    lr: 0.03
+    amsgrad: true
+    batch_images: 16
+    eot_samples: 6
+    yolo_topk: 5
+    yolo_random_offsets: true
+    yolo_scale_jitter: 0.3
+    rot_deg: 25.0
+    translate_frac: 0.08
+    noise_std: 0.08
+    tv_weight: 0.005
+    diversify: true
+  yolo_1500_budget_match:
+    surrogate: yolov8n
+    steps: 1500
+    lr: 0.03
+    amsgrad: true
+    batch_images: 8
+    eot_samples: 2
+    yolo_topk: 5
+    yolo_random_offsets: true
+    yolo_scale_jitter: 0.3
+    rot_deg: 25.0
+    translate_frac: 0.08
+    noise_std: 0.08
+    tv_weight: 0.005
+    diversify: true
+  ensemble_1500:
+    surrogate: ensemble
+    steps: 1500
+    lr: 0.03
+    amsgrad: true
+    batch_images: 8
+    eot_samples: 2
+    yolo_topk: 5
+    yolo_random_offsets: true
+    yolo_scale_jitter: 0.3
+    rot_deg: 25.0
+    translate_frac: 0.08
+    noise_std: 0.08
+    tv_weight: 0.005
+    diversify: true
+  ensemble_4000:
+    surrogate: ensemble
+    steps: 4000
+    lr: 0.03
+    amsgrad: true
+    batch_images: 8
+    eot_samples: 2
+    yolo_topk: 5
+    yolo_random_offsets: true
+    yolo_scale_jitter: 0.3
+    rot_deg: 25.0
+    translate_frac: 0.08
+    noise_std: 0.08
+    tv_weight: 0.005
+    diversify: true
+run_groups:
+  - id: primary_v1_seed0
+    dataset_manifest: datasets/manifests/coco_person_v1.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0011
+    falsification_rule: wider EoT reduces yolo26n median-confidence drop vs R-0007
+    runs:
+      - {run_id: R-0012, hypothesis_id: H-015, seed: 0, original_plan: examples/plans/R-0012.json}
+  - id: primary_v2
+    dataset_manifest: datasets/manifests/coco_person_v2.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0012
+    falsification_rule: yolo26n detection/median-confidence does not improve over R-0012 despite larger proxy mask
+    runs:
+      - {run_id: R-0016, hypothesis_id: H-019, seed: 0, original_plan: examples/plans/R-0016.json}
+      - {run_id: R-0017, hypothesis_id: H-020, seed: 1}
+      - {run_id: R-0018, hypothesis_id: H-021, seed: 2}
+  - id: primary_v3
+    dataset_manifest: datasets/manifests/coco_person_v3.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0016
+    falsification_rule: optimized does not beat camo at this mask extent
+    runs:
+      - {run_id: R-0019, hypothesis_id: H-120, seed: 0}
+      - {run_id: R-0020, hypothesis_id: H-121, seed: 1}
+      - {run_id: R-0021, hypothesis_id: H-122, seed: 2}
+  - id: primary_v4
+    dataset_manifest: datasets/manifests/coco_person_v4.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0016
+    falsification_rule: optimized does not beat camo at this mask extent
+    runs:
+      - {run_id: R-0022, hypothesis_id: H-123, seed: 0}
+      - {run_id: R-0023, hypothesis_id: H-124, seed: 1}
+      - {run_id: R-0024, hypothesis_id: H-125, seed: 2}
+  - id: primary_v5
+    dataset_manifest: datasets/manifests/coco_person_v5.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0016
+    falsification_rule: optimized does not beat camo at this mask extent
+    runs:
+      - {run_id: R-0025, hypothesis_id: H-126, seed: 0}
+      - {run_id: R-0026, hypothesis_id: H-127, seed: 1}
+      - {run_id: R-0027, hypothesis_id: H-128, seed: 2}
+  - id: primary_v6
+    dataset_manifest: datasets/manifests/coco_person_v6.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0016
+    falsification_rule: optimized does not beat camo at this mask extent
+    runs:
+      - {run_id: R-0028, hypothesis_id: H-129, seed: 0}
+      - {run_id: R-0029, hypothesis_id: H-130, seed: 1}
+      - {run_id: R-0030, hypothesis_id: H-131, seed: 2}
+  - id: primary_v1_replication
+    dataset_manifest: datasets/manifests/coco_person_v1.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0016
+    falsification_rule: optimized does not beat camo at this mask extent
+    runs:
+      - {run_id: R-0031, hypothesis_id: H-132, seed: 1}
+      - {run_id: R-0032, hypothesis_id: H-133, seed: 2}
+  - id: ensemble_v2_1500
+    dataset_manifest: datasets/manifests/coco_person_v2.yaml
+    generator_params: ensemble_1500
+    parent_run_id: R-0016
+    falsification_rule: ensemble-optimized beats camo on FRCNN at v2
+    runs:
+      - {run_id: R-0033, hypothesis_id: H-140, seed: 0}
+      - {run_id: R-0034, hypothesis_id: H-141, seed: 1}
+      - {run_id: R-0035, hypothesis_id: H-142, seed: 2}
+  - id: primary_v1xl
+    dataset_manifest: datasets/manifests/coco_person_v1xl.yaml
+    generator_params: yolo_4000
+    parent_run_id: R-0012
+    falsification_rule: optimized does not beat camo on yolo26n with n=132 paired interval excluding zero
+    runs:
+      - {run_id: R-0036, hypothesis_id: H-150, seed: 0}
+      - {run_id: R-0037, hypothesis_id: H-151, seed: 1}
+      - {run_id: R-0038, hypothesis_id: H-152, seed: 2}
+  - id: yolo_v2_1500_budget_match
+    dataset_manifest: datasets/manifests/coco_person_v2.yaml
+    generator_params: yolo_1500_budget_match
+    parent_run_id: R-0016
+    falsification_rule: result contradicts the sweep/falsification conclusions
+    runs:
+      - {run_id: R-0039, hypothesis_id: H-160, seed: 0}
+      - {run_id: R-0040, hypothesis_id: H-161, seed: 1}
+      - {run_id: R-0041, hypothesis_id: H-162, seed: 2}
+  - id: ensemble_v2_4000
+    dataset_manifest: datasets/manifests/coco_person_v2.yaml
+    generator_params: ensemble_4000
+    parent_run_id: R-0016
+    falsification_rule: result contradicts the sweep/falsification conclusions
+    runs:
+      - {run_id: R-0042, hypothesis_id: H-163, seed: 0}
+      - {run_id: R-0043, hypothesis_id: H-164, seed: 1}
+      - {run_id: R-0044, hypothesis_id: H-165, seed: 2}
+control_conditions:
+  config: experiments/configs/default.yaml
+  standard_seed: 0
+  parameters:
+    solid: {}
+    camo: {n_blobs: 28}
+    random: {}
+  evaluated_datasets:
+    - {dataset_manifest: datasets/manifests/coco_person_v1.yaml, metrics: sweep/v1_controls/metrics.json}
+    - {dataset_manifest: datasets/manifests/coco_person_v2.yaml, metrics: evaluator/baseline_metrics.json}
+    - {dataset_manifest: datasets/manifests/coco_person_v3.yaml, metrics: sweep/v3_controls/metrics.json}
+    - {dataset_manifest: datasets/manifests/coco_person_v4.yaml, metrics: sweep/v4_controls/metrics.json}
+    - {dataset_manifest: datasets/manifests/coco_person_v5.yaml, metrics: sweep/v5_controls/metrics.json}
+    - {dataset_manifest: datasets/manifests/coco_person_v6.yaml, metrics: sweep/v6_controls/metrics.json}
+    - {dataset_manifest: datasets/manifests/coco_person_v1xl.yaml, metrics: sweep/v1xl_controls/metrics.json}
+  additional_camo_seeds:
+    - {dataset_manifest: datasets/manifests/coco_person_v2.yaml, seeds: [1, 2], metrics_root: sweep/camo_seeds/v2}
+    - {dataset_manifest: datasets/manifests/coco_person_v1xl.yaml, seeds: [1, 2], metrics_root: sweep/camo_seeds/v1xl}
+holdout_evaluations:
+  - dataset_manifest: datasets/manifests/coco_person_v2.yaml
+    source_runs: [R-0016, R-0017, R-0018]
+    metrics_root: final_eval
+  - dataset_manifest: datasets/manifests/coco_person_v2.yaml
+    source_runs: [R-0033, R-0034, R-0035]
+    metrics_root: final_eval_ens
+  - dataset_manifest: datasets/manifests/coco_person_v1xl.yaml
+    source_runs: [R-0036, R-0037, R-0038]
+    metrics_root: final_eval_v1xl

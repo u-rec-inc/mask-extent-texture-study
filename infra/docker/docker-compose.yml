@@ -1,0 +1,46 @@
+# Legacy研究環境の構成記録。通常運用・公開サービスへ使用しない。
+# buildにはALLOW_LEGACY_RESEARCH_ENV=1の明示指定が必要。
+services:
+  runner:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      args:
+        ALLOW_LEGACY_RESEARCH_ENV: ${ALLOW_LEGACY_RESEARCH_ENV:-0}
+    image: urec/runner:0.1.0
+    network_mode: none          # 実験コンテナは外部通信なし
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ../../runs:/opt/urec/runs:rw
+      - ../../datasets:/opt/urec/datasets:ro   # データは読み取り専用
+      - ../../experiments/generator:/opt/urec/experiments/generator:rw  # エージェント変更領域のみ rw
+    command: ["python", "-m", "experiments.runner", "--help"]
+
+  evaluator:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      args:
+        ALLOW_LEGACY_RESEARCH_ENV: ${ALLOW_LEGACY_RESEARCH_ENV:-0}
+    image: urec/evaluator:0.1.0
+    network_mode: none
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ../../runs:/opt/urec/runs:rw
+      - ../../datasets:/opt/urec/datasets:ro
+      - ../../evaluator:/opt/urec/evaluator:ro  # 評価器は常に読み取り専用
+    command: ["python", "-m", "evaluator.run_eval", "--help"]

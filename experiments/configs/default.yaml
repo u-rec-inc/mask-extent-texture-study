@@ -1,0 +1,20 @@
+# 実験設定 (デフォルト)。対照条件のパラメータは人間が固定し、
+# optimized のパラメータのみ plan 経由でエージェントが指定する。
+
+palette:
+  - [96, 102, 112]   # gray navy (基準色)
+  - [52, 54, 58]     # charcoal
+  - [188, 178, 158]  # beige
+  - [225, 222, 214]  # off-white
+  - [74, 96, 128]    # muted blue
+
+tile_size: 256
+
+controls:
+  camo: {n_blobs: 28}
+  random: {}
+  solid: {}
+
+composite:
+  # 全条件で同一の変換乱数を保証するための固定オフセット
+  jitter_seed_offset: 500000

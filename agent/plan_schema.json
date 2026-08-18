@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mask-extent-texture-study experiment plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hypothesis_id",
+    "parent_run_id",
+    "change_summary",
+    "files_to_modify",
+    "expected_metric",
+    "falsification_rule",
+    "estimated_gpu_minutes",
+    "risk_class",
+    "experiment"
+  ],
+  "properties": {
+    "hypothesis_id": {"type": "string", "pattern": "^H-\\d{3,}$"},
+    "parent_run_id": {"anyOf": [{"type": "string", "pattern": "^R-\\d{4,}$"}, {"type": "null"}]},
+    "change_summary": {"type": "string", "minLength": 1, "maxLength": 500},
+    "files_to_modify": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "expected_metric": {
+      "type": "string",
+      "enum": [
+        "surrogate_detection_drop",
+        "surrogate_confidence_drop",
+        "holdout_transfer",
+        "individual_consistency",
+        "robustness_direction"
+      ]
+    },
+    "falsification_rule": {"type": "string", "minLength": 1, "maxLength": 500},
+    "estimated_gpu_minutes": {"type": "number", "exclusiveMinimum": 0, "maximum": 60},
+    "risk_class": {"type": "string", "enum": ["controlled_rgb"]},
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["condition", "generator", "generator_params", "individuals", "split", "seeds"],
+      "properties": {
+        "condition": {"type": "string", "enum": ["optimized"]},
+        "generator": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "generator_params": {"type": "object"},
+        "individuals": {"type": "integer", "minimum": 1, "maximum": 5},
+        "split": {"type": "string", "enum": ["dev"]},
+        "seeds": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0},
+          "minItems": 1,
+          "maxItems": 3
+        }
+      }
+    }
+  }
+}

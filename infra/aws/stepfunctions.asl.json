@@ -1,0 +1,60 @@
+{
+  "Comment": "mask-extent-texture-study 実験ループ: Plan -> Gate -> Batch(.sync) -> Evaluate -> Choice",
+  "StartAt": "Plan",
+  "States": {
+    "Plan": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::bedrock:invokeModel",
+      "Comment": "Planner LLM (集計指標のみ入力。画像は送らない)",
+      "Next": "PolicyGate"
+    },
+    "PolicyGate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "計画を許可リストと照合。逸脱時は HumanApproval へ",
+      "Next": "GateChoice"
+    },
+    "GateChoice": {
+      "Type": "Choice",
+      "Choices": [
+        {"Variable": "$.gate.ok", "BooleanEquals": true, "Next": "GpuExperiment"}
+      ],
+      "Default": "HumanApproval"
+    },
+    "GpuExperiment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::batch:submitJob.sync",
+      "Parameters": {
+        "JobName": "urec-experiment",
+        "JobQueue": "urec-gpu-queue",
+        "JobDefinition": "urec-gpu-experiment"
+      },
+      "Next": "Evaluate"
+    },
+    "Evaluate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::batch:submitJob.sync",
+      "Comment": "固定 Evaluator による採点 (別ジョブ定義・別ロール)",
+      "Next": "ContinueOrStop"
+    },
+    "ContinueOrStop": {
+      "Type": "Choice",
+      "Choices": [
+        {"Variable": "$.scheduler.stopped", "BooleanEquals": false, "Next": "Plan"}
+      ],
+      "Default": "Report"
+    },
+    "HumanApproval": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Comment": "人間承認待ちで停止",
+      "Next": "Report"
+    },
+    "Report": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Comment": "最終レポート生成 (数値は ledger のみから)",
+      "End": true
+    }
+  }
+}

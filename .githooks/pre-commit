@@ -1,0 +1,10 @@
+#!/bin/sh
+
+branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+if [ "$branch" = "main" ]; then
+    echo "ERROR: direct commits to main are disabled." >&2
+    echo "Switch to develop or a feature branch and open a pull request." >&2
+    exit 1
+fi
+
+exit 0

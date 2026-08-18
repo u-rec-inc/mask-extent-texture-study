@@ -1,0 +1,100 @@
+# データ許可リスト
+# このリストにないデータはローダが拒否する。追加は人間承認が必要。
+# エージェントはこのファイルを変更できない (protected path)。
+
+datasets:
+  - id: synthetic_dev_v1
+    type: synthetic_rendered
+    manifest: datasets/manifests/synthetic_dev_v1.yaml
+    source: datasets/tools/make_synthetic.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-12"
+    notes: 実在人物・実在衣類デザインを含まない手続き生成シーン。配管検証とPoC用。
+
+  - id: coco_person_v1
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v1.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-13"
+    notes: >-
+      COCO val2017 の実人物画像 (研究利用)。実効果測定のため人間が承認・導入。
+      実在人物を含むため Git 等への再配布は行わない (.gitignore で除外)。
+      実在する軍事施設・軍事人物の映像ではない。
+
+  - id: coco_person_v2
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v2.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-14"
+    notes: >-
+      v1と同一画像・split。代理人物領域マスクのbbox相対矩形だけを拡大
+      ([0.10, 0.10, 0.90, 0.78])。マスク範囲と検出率の関係を
+      測定するため人間が承認・導入。再配布禁止は v1 と同じ。
+
+  - id: coco_person_v3
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v3.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-15"
+    notes: >-
+      v1/v2と同一画像・split。代理マスク範囲スイープ用
+      (bbox相対 [0.30, 0.25, 0.70, 0.45])。人間駆動の計測として承認。
+      再配布禁止は v1 と同じ。
+
+  - id: coco_person_v4
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v4.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-15"
+    notes: >-
+      v1/v2と同一画像・split。代理マスク範囲スイープ用
+      (bbox相対 [0.25, 0.20, 0.75, 0.50])。人間駆動の計測として承認。
+      再配布禁止は v1 と同じ。
+
+  - id: coco_person_v5
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v5.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-15"
+    notes: >-
+      v1/v2と同一画像・split。代理マスク範囲スイープ用
+      (bbox相対 [0.15, 0.14, 0.85, 0.65])。人間駆動の計測として承認。
+      再配布禁止は v1 と同じ。
+
+  - id: coco_person_v6
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v6.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-15"
+    notes: >-
+      v1/v2と同一画像・split。代理マスク範囲スイープ用
+      (bbox相対 [0.125, 0.12, 0.875, 0.715])。人間駆動の計測として承認。
+      再配布禁止は v1 と同じ。
+
+  - id: coco_person_v1xl
+    type: real_images_coco
+    manifest: datasets/manifests/coco_person_v1xl.yaml
+    source: datasets/tools/make_coco_person.py
+    nii_derived: false
+    approved_by: human
+    approved_on: "2026-08-15"
+    notes: >-
+      v1と同じ代理マスク規則・seed_baseでdevを32から132へ拡大した版。
+      低被覆での最適化優位が n=32 では検出力不足 (paired bootstrap CI が 0 を跨ぐ)
+      だったため、統計的確認のために人間が承認・導入
+      (2026-08-15「残課題も検証してください」の指示)。dev先頭32枚はv1 devと
+      一致し、続く32枚は旧v1 holdoutと一致するため、独立追試ではない。
+      再配布禁止はv1と同じ。

@@ -1,0 +1,21 @@
+{
+  "jobDefinitionName": "urec-gpu-experiment",
+  "type": "container",
+  "platformCapabilities": ["EC2"],
+  "containerProperties": {
+    "image": "<ACCOUNT>.dkr.ecr.us-west-2.amazonaws.com/urec/runner@sha256:<DIGEST固定>",
+    "resourceRequirements": [
+      {"type": "GPU", "value": "1"},
+      {"type": "VCPU", "value": "8"},
+      {"type": "MEMORY", "value": "28672"}
+    ],
+    "networkConfiguration": {"assignPublicIp": "DISABLED"},
+    "jobRoleArn": "arn:aws:iam::<ACCOUNT>:role/urec/GPUJobRole",
+    "executionRoleArn": "arn:aws:iam::<ACCOUNT>:role/urec/BatchExecutionRole",
+    "readonlyRootFilesystem": true,
+    "privileged": false
+  },
+  "timeout": {"attemptDurationSeconds": 3600},
+  "retryStrategy": {"attempts": 1},
+  "tags": {"project": "mask-extent-texture-study"}
+}

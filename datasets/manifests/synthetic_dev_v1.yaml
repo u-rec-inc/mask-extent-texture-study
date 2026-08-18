@@ -1,0 +1,18 @@
+# synthetic_dev_v1 データセットマニフェスト (protected path)
+# 手続き生成シーン。実在人物・実在軍服・外部機関由来資産を含まない。
+
+dataset_id: synthetic_dev_v1
+type: synthetic_rendered
+generator: datasets/tools/make_synthetic.py
+data_root: datasets/synthetic_dev_v1/data
+composites_root: datasets/synthetic_dev_v1/composites
+seed_base: 20260812
+image_size: 512
+persons_per_image: 1
+
+splits:
+  calibration: {person: 16, background: 8}
+  dev: {person: 32, background: 8}
+  holdout: {person: 32, background: 8}
+
+notes: 位置・縮尺・姿勢・明るさの変換乱数は split 内で固定。全条件で同一シーンを使う。

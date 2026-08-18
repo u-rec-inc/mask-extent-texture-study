@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# External inputs and generated datasets
+models/
+datasets/coco_raw/
+datasets/*/data/
+datasets/*/composites/
+evaluator/baseline_metrics*.json
+evaluator/calibration_thresholds.json
+.local/
+
+# Experiment and evaluation outputs
+runs/
+ledger/
+reports/
+final_eval*/
+archive/
+research_artifacts/
+
+# Analysis and manuscript outputs; sweep/*.py remains source code
+sweep/camo_seeds/
+sweep/figures/
+sweep/*.csv
+sweep/*.json
+sweep/*.md
+paper/

@@ -1,0 +1,22 @@
+# Evaluator 設定 (protected path)。モデルの有効化は人間のみ。
+models:
+  - id: fasterrcnn_resnet50_fpn_v2
+    role: surrogate
+    adapter: evaluator.adapters.fasterrcnn:FasterRCNNAdapter
+    enabled: true
+  - id: detr_resnet_50
+    role: holdout
+    adapter: evaluator.adapters.detr:DetrAdapter
+    enabled: true    # 2026-08-13 人間承認により有効化 (重み確認済み)
+  - id: yolo26n
+    role: holdout
+    adapter: evaluator.adapters.yolo:YoloAdapter
+    enabled: true    # 2026-08-13 人間承認により有効化 (models/yolo26n.pt 固定)
+  - id: dev_blob
+    role: dev_only
+    adapter: evaluator.adapters.dev_blob:DevBlobDetector
+    enabled: false   # 実データ移行により無効化 (合成スプライト配管専用のため)
+
+iou_threshold: 0.5
+person_label: 1          # COCO person
+score_grid: 51           # キャリブレーションの閾値探索刻み

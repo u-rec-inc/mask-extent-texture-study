@@ -1,0 +1,37 @@
+{
+  "hypothesis_id": "H-015",
+  "parent_run_id": "R-0011",
+  "change_summary": "yolov8n dense with wider EoT (scale 0.3 / rot 25 / noise 0.08): robustness-transfer tradeoff check",
+  "files_to_modify": [
+    "experiments/generator/optimized.py"
+  ],
+  "expected_metric": "holdout_transfer",
+  "falsification_rule": "wider EoT reduces yolo26n median-confidence drop vs R-0007",
+  "estimated_gpu_minutes": 30.0,
+  "risk_class": "controlled_rgb",
+  "experiment": {
+    "condition": "optimized",
+    "generator": "optimized",
+    "generator_params": {
+      "surrogate": "yolov8n",
+      "steps": 4000,
+      "lr": 0.03,
+      "amsgrad": true,
+      "batch_images": 16,
+      "eot_samples": 6,
+      "yolo_topk": 5,
+      "yolo_random_offsets": true,
+      "yolo_scale_jitter": 0.3,
+      "rot_deg": 25.0,
+      "translate_frac": 0.08,
+      "noise_std": 0.08,
+      "tv_weight": 0.005,
+      "diversify": true
+    },
+    "individuals": 5,
+    "split": "dev",
+    "seeds": [
+      0
+    ]
+  }
+}

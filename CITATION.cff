@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or its methods, cite this repository using these
+  metadata and include the release tag or commit SHA you used.
+title: "mask-extent-texture-study"
+type: software
+authors:
+  - family-names: "Kanno"
+    given-names: "Yoshihiro"
+    affiliation: "U-Rec Inc."
+version: "0.1.0"
+repository-code: "https://github.com/u-rec-inc/mask-extent-texture-study"
+url: "https://github.com/u-rec-inc/mask-extent-texture-study"
+license: PolyForm-Noncommercial-1.0.0
+abstract: >-
+  Research software by Yoshihiro Kanno, developed as part of research at
+  U-Rec Inc., for controlled digital-compositing measurements of proxy
+  person-region texture effects on public person detectors.
+keywords:
+  - person detection
+  - digital compositing
+  - adversarial texture
+  - reproducible research

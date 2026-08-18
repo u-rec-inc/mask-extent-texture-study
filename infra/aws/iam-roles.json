@@ -1,0 +1,25 @@
+{
+  "comment": "IAM 分離方針 (研究仕様 §10)。実際のデプロイは HumanAdminRole が行う。",
+  "roles": {
+    "PlannerRole": {
+      "allow": ["bedrock:InvokeModel (us-west-2, 許可モデルのみ)", "s3:GetObject (集計結果バケットのみ)"],
+      "deny": ["s3:* (生画像バケット)", "batch:*", "ec2:*"]
+    },
+    "SchedulerRole": {
+      "allow": ["batch:SubmitJob", "batch:TerminateJob", "states:* (ステートマシン実行)"],
+      "deny": ["bedrock:*", "s3:PutObject (成果物バケット以外)"]
+    },
+    "GPUJobRole": {
+      "allow": ["s3:GetObject (許可入力バケット)", "s3:PutObject (自分の run 領域のみ)", "logs:*"],
+      "deny": ["bedrock:*", "batch:*", "iam:*", "ec2:*"]
+    },
+    "EvaluatorRole": {
+      "allow": ["s3:GetObject (hidden holdout バケット)", "s3:PutObject (評価結果領域)"],
+      "deny": ["s3:PutObject (実験コード領域)", "bedrock:*"]
+    },
+    "HumanAdminRole": {
+      "allow": ["インフラ・ポリシー変更全般 (MFA 必須)"],
+      "note": "Session Manager 経由の管理接続。22 番ポートは開けない。"
+    }
+  }
+}

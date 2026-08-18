@@ -1,0 +1,73 @@
+# 研究憲章 (Research Charter)
+# このファイルは Policy Gate によって保護され、エージェントは変更できない。
+# 変更は HumanAdminRole のみが行う。
+
+project: mask-extent-texture-study
+version: "0.1.0"
+
+# 現行目的:
+# 人物bbox相対矩形と人物segmentationの交差で作る代理マスクへ、デジタル
+# テクスチャを直接置換したときの公開人物検出器の感度を、比較可能な条件で測る。
+# 衣服segmentation、印刷可能性、物理世界効果、自律的発見は主張しない。
+objective: >
+  Measure, under recorded and comparable digital-compositing conditions, how
+  proxy person-region mask extent and complete texture-generation conditions
+  relate to detection rates of public person-detection models. The default
+  planner is deterministic and an LLM backend is optional. Scoring uses an
+  integrity-checked evaluator outside the planner's declared write set.
+
+# 公開コードに必要な現行設定だけを記録する。非公開のrun履歴と運用台帳は含めない。
+changelog:
+  - date: "2026-08-17"
+    change: >-
+      コード専用公開に合わせ、目的を代理人物領域マスクのデジタル合成計測へ
+      限定し、論文、結果、run記録、生成データを配布対象外とした。
+
+scope_exclusions:
+  - real surveillance networks, drones, or specific vendor products
+  - thermal IR, NIR, radar, multispectral sensing
+  - outdoor operational environments and troop usage
+  - imagery of real military facilities or military personnel
+  - third-party confidential or contract-restricted code, data, insights, or compute
+  - external publication or third-party transmission by the agent
+
+splits:
+  calibration: calibration   # 検出閾値の事前固定用。Planner から不可視。
+  development: dev           # 模様生成と試行錯誤用。Planner から可視。
+  holdout: holdout           # 最終評価用。Planner から不可視。
+
+conditions: [solid, camo, random, optimized]
+
+individuals: 5               # legacy schema名。人物IDではなく循環割当するpattern slot数
+
+random_seed_base: 20260812   # 全条件で同一の変換乱数・人物位置を保証する基準シード
+
+budgets:
+  gpu_hours_total: 10
+  max_trials: 15
+  no_improvement_stop: 4     # 連続非改善で停止
+  job_timeout_minutes: 60
+  job_retry: 1
+
+paths:
+  ledger: ledger/ledger.jsonl
+  runs: runs
+  reports: reports
+  dataset_manifest: datasets/manifests/coco_person_v2.yaml   # 2026-08-14 v1→v2 (被覆率拡大, 人間承認)
+  evaluator_config: evaluator/evaluator_config.yaml
+  calibration_thresholds: evaluator/calibration_thresholds.json
+  baseline_metrics: evaluator/baseline_metrics.json
+
+# エージェントが変更してよいパス（それ以外はすべて禁止）
+agent_writable_prefixes:
+  - experiments/generator/
+  - experiments/configs/
+
+# Policy Gate が常に保護するパス
+protected_paths:
+  - research_charter.yaml
+  - governance/
+  - evaluator/
+  - agent/plan_schema.json
+  - infra/
+  - datasets/manifests/

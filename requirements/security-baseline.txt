@@ -1,0 +1,8 @@
+# Versions supported by CI and normalized for advisory-database lookup.
+# CPU/CUDA local version suffixes are intentionally omitted because some
+# vulnerability services otherwise skip the packages as unknown releases.
+setuptools==83.0.0
+torch==2.13.0
+torchvision==0.28.0
+transformers==5.5.0
+ultralytics==8.4.118

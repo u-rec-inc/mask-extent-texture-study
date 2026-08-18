@@ -1,0 +1,24 @@
+# coco_person_v1 データセットマニフェスト (protected path)
+# COCO val2017由来の実人物画像。代理人物領域マスクはbbox相対矩形と人物segmentationの交差。
+
+dataset_id: coco_person_v1
+type: real_images_coco
+generator: datasets/tools/make_coco_person.py
+source:
+  images: https://images.cocodataset.org/zips/val2017.zip
+  annotations: https://images.cocodataset.org/annotations/annotations_trainval2017.zip
+license: COCO annotations CC BY 4.0 / 画像は各 Flickr 由来ライセンス (研究利用)
+data_root: datasets/coco_person_v1/data
+composites_root: datasets/coco_person_v1/composites
+seed_base: 20260813
+persons_per_image: 1   # 最大人物のみを評価対象とする
+
+splits:
+  calibration: {person: 16, background: 8}
+  dev: {person: 32, background: 8}
+  holdout: {person: 32, background: 8}
+
+notes:
+  - 代理マスクは bbox 相対 x20-80%, y18-55% と人物segmentationの交差
+  - 実在人物を含むため、本リポジトリでは画像・派生マスクを再配布しない
+  - split 割当は seed_base で完全決定論的

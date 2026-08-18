@@ -1,0 +1,24 @@
+{
+  "hypothesis_id": "H-019",
+  "parent_run_id": "R-0012",
+  "change_summary": "Coverage expansion test: R-0012 wide-EoT config unchanged, dataset v1->v2 (mask 2.4x area)",
+  "files_to_modify": ["experiments/generator/optimized.py"],
+  "expected_metric": "holdout_transfer",
+  "falsification_rule": "yolo26n detection/median-confidence does not improve over R-0012 despite 2.4x coverage",
+  "estimated_gpu_minutes": 25,
+  "risk_class": "controlled_rgb",
+  "experiment": {
+    "condition": "optimized",
+    "generator": "optimized",
+    "generator_params": {
+      "surrogate": "yolov8n", "steps": 4000, "lr": 0.03, "amsgrad": true,
+      "batch_images": 16, "eot_samples": 6, "yolo_topk": 5,
+      "yolo_random_offsets": true, "yolo_scale_jitter": 0.3,
+      "rot_deg": 25.0, "translate_frac": 0.08, "noise_std": 0.08,
+      "tv_weight": 0.005, "diversify": true
+    },
+    "individuals": 5,
+    "split": "dev",
+    "seeds": [0]
+  }
+}

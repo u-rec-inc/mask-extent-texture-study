@@ -1,0 +1,27 @@
+schema_version: 1
+verified_on: "2026-08-17"
+redistributed_real_images: false
+redistributed_generated_outputs: false
+source_archives:
+  val2017:
+    url: https://images.cocodataset.org/zips/val2017.zip
+    size_bytes: 815585330
+    sha256: 4f7e2ccb2866ec5041993c9cf2a952bbed69647b115d0f74da7ce8f4bef82f05
+  annotations_trainval2017:
+    url: https://images.cocodataset.org/annotations/annotations_trainval2017.zip
+    size_bytes: 252907541
+    sha256: 113a836d90195ee1f884e704da6304dfaaecff1f023f49b6ca93c4aaae470268
+terms: https://cocodataset.org/#termsofuse
+notes: >-
+  The repository records source archive hashes and construction manifests only.
+  Generated annotations, masks, images, composites, dataset aggregates, and
+  research measurements are not versioned in the code repository.
+datasets:
+  coco_person_v1: {manifest: datasets/manifests/coco_person_v1.yaml}
+  coco_person_v1xl: {manifest: datasets/manifests/coco_person_v1xl.yaml}
+  coco_person_v2: {manifest: datasets/manifests/coco_person_v2.yaml}
+  coco_person_v3: {manifest: datasets/manifests/coco_person_v3.yaml}
+  coco_person_v4: {manifest: datasets/manifests/coco_person_v4.yaml}
+  coco_person_v5: {manifest: datasets/manifests/coco_person_v5.yaml}
+  coco_person_v6: {manifest: datasets/manifests/coco_person_v6.yaml}
+  synthetic_dev_v1: {manifest: datasets/manifests/synthetic_dev_v1.yaml}

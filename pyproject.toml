@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mask-extent-texture-study"
+version = "0.1.0"
+description = "Controlled digital-compositing measurements of proxy person-region texture effects on person detectors"
+authors = [{ name = "Yoshihiro Kanno" }]
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy==2.5.2",
+    "pillow==12.3.0",
+    "pyyaml==6.0.3",
+    "jsonschema==4.26.0",
+]
+
+[project.optional-dependencies]
+torch = [
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+]
+holdout = [
+    "transformers==5.5.0",
+    "ultralytics==8.4.118",
+]
+analysis = [
+    "matplotlib==3.11.1",
+]
+bedrock = [
+    "boto3>=1.35,<2",
+]
+dev = [
+    "pip-audit==2.10.1",
+    "pytest==9.1.1",
+]
+
+[tool.setuptools]
+packages = ["agent", "governance", "experiments", "experiments.generator", "experiments.compositor", "evaluator", "evaluator.adapters", "evaluator.metrics", "datasets", "datasets.tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

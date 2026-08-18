@@ -1,0 +1,38 @@
+schema_version: 1
+observed_on: "2026-08-16"
+reported_run_environment:
+  os: Ubuntu 24.04.4 LTS
+  kernel: 6.17.0-1019-aws
+  architecture: x86_64
+  glibc: "2.39"
+  python: "3.12.3"
+  gpu: NVIDIA L4
+  gpu_memory_mib: 23034
+  nvidia_driver: "595.71.05"
+  torch: "2.7.1+cu126"
+  torchvision: "0.22.1+cu126"
+  torch_cuda: "12.6"
+  cudnn: "9.5.1"
+  deterministic_algorithms: false
+container:
+  base_tag: nvcr.io/nvidia/pytorch:25.06-py3
+  manifest_list_digest: sha256:025d9b102b5436d4af8af58f12c6a46b7e5d16f19543b1d2cc4446bf2650b4f1
+  linux_amd64_digest: sha256:3cb18e2c438db8af2d3a659ca27fac5da328640261c38c48a34edcd223c38af9
+dependency_lock: requirements/research-cu126-legacy.lock
+dependency_lock_status: legacy_isolated_reproduction_only
+supported_cpu_validation_environment:
+  validated_on: "2026-08-17"
+  python: "3.12"
+  setuptools: "83.0.0"
+  torch: "2.13.0+cpu"
+  torchvision: "0.28.0+cpu"
+  transformers: "5.5.0"
+  ultralytics: "8.4.118"
+  security_audit: no_known_advisories_reported_by_pip_audit_2.10.1
+reproducibility_note: >-
+  GPU kernels were not run with torch deterministic algorithms enabled.
+  Reproduction targets the recorded seeds and aggregate conclusions, not
+  bit-for-bit identity of optimized tiles across GPU/driver combinations.
+  The supported dependency baseline loads the fixed DETR artifacts and runs
+  inference, but does not reproduce legacy logits bit-for-bit; recalibrate and
+  rerun evaluation before comparing newly generated metrics.

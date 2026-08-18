@@ -1,0 +1,28 @@
+# coco_person_v1xl データセットマニフェスト (protected path)
+# v1と同じ代理マスク規則・seed_baseで、devを32から132へ拡大した版。
+# 低被覆での最適化優位の統計的確認 (検出力不足の解消) のための人間承認データ。
+# seed_base が v1 と同一のため、split 消費順 (calibration→dev→holdout) 上、
+# dev の先頭 32 枚は v1 dev と完全に一致する (既存ランとの直接比較が可能)。
+
+dataset_id: coco_person_v1xl
+type: real_images_coco
+generator: datasets/tools/make_coco_person.py
+source:
+  images: https://images.cocodataset.org/zips/val2017.zip
+  annotations: https://images.cocodataset.org/annotations/annotations_trainval2017.zip
+license: COCO annotations CC BY 4.0 / 画像は各 Flickr 由来ライセンス (研究利用)
+data_root: datasets/coco_person_v1xl/data
+composites_root: datasets/coco_person_v1xl/composites
+seed_base: 20260813
+persons_per_image: 1
+mask_rect: [0.20, 0.18, 0.80, 0.55]   # v1と同じbbox相対矩形
+
+splits:
+  calibration: {person: 16, background: 8}
+  dev: {person: 132, background: 8}
+  holdout: {person: 32, background: 8}
+
+notes:
+  - val2017 の資格画像 (area>=40000, h/w>=1.8 等) は 182 枚が上限。16+132+32=180 を使用
+  - 実在人物を含むため、本リポジトリでは画像・派生マスクを再配布しない
+  - split 割当は seed_base で完全決定論的
