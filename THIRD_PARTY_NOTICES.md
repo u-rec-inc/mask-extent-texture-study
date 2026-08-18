@@ -1,5 +1,99 @@
 # Third-party notices
 
+- English (primary) / [日本語](#日本語)
+
+Last updated: 2026-08-17 (UTC)
+
+The project-specific licenses for this repository do not apply to the
+third-party software, models, data, or trademarks listed below. This repository
+does not redistribute third-party library source code, external model weights,
+or real COCO images. Users must review the official terms in effect when they
+obtain each item. This list is provided for notice purposes and is not legal
+advice.
+
+## Direct software dependencies
+
+| Component | Validated supported version | License | Official information |
+|---|---:|---|---|
+| NumPy | 2.5.2 | BSD-3-Clause and others; see distribution metadata | https://github.com/numpy/numpy/blob/main/LICENSE.txt |
+| Pillow | 12.3.0 | MIT-CMU | https://github.com/python-pillow/Pillow/blob/main/LICENSE |
+| PyYAML | 6.0.3 | MIT | https://github.com/yaml/pyyaml/blob/main/LICENSE |
+| jsonschema | 4.26.0 | MIT | https://github.com/python-jsonschema/jsonschema/blob/main/COPYING |
+| PyTorch | 2.13.0 | BSD-3-Clause | https://github.com/pytorch/pytorch/blob/main/LICENSE |
+| torchvision | 0.28.0 | BSD-3-Clause | https://github.com/pytorch/vision/blob/main/LICENSE |
+| Transformers | 5.5.0 | Apache-2.0 | https://github.com/huggingface/transformers/blob/main/LICENSE |
+| timm | 1.0.28 | Apache-2.0 | https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE |
+| Ultralytics | 8.4.118 | AGPL-3.0 | https://github.com/ultralytics/ultralytics/blob/main/LICENSE |
+| Matplotlib | 3.11.1 | Matplotlib License (PSF-based) | https://matplotlib.org/stable/project/license.html |
+| pytest | 9.1.1 | MIT | https://github.com/pytest-dev/pytest/blob/main/LICENSE |
+| boto3 | Optional; not used in the reported experiments | Apache-2.0 | https://github.com/boto/boto3/blob/develop/LICENSE |
+
+The reported Linux/CUDA environment is recorded in
+`requirements/research-cu126-legacy.lock`, but it contains known
+vulnerabilities and is unsupported. Use the validated versions in the table
+for normal operation. The license notices included with each wheel or sdist
+are the authoritative notices for that distribution.
+
+### Important information about Ultralytics
+
+`evaluator/adapters/yolo.py` and `experiments/generator/optimized.py` import the
+optional Ultralytics Python API at runtime. The Ultralytics code and the
+YOLO26n/YOLOv8n weights reviewed for this project display AGPL-3.0 notices. The
+PolyForm license for this repository neither replaces nor expands rights
+granted by Ultralytics.
+
+Review Ultralytics' official terms for the applicable conditions on combined
+use, distribution, or network use involving its integration and for whether a
+commercial license is required. Commercial permission from this project alone
+is not sufficient.
+
+## External models and weights
+
+| ID | Source | Displayed license | Distributed in repository |
+|---|---|---|---:|
+| FasterRCNN_ResNet50_FPN_V2.COCO_V1 | torchvision | BSD-3-Clause for code; see weight metadata | No |
+| facebook/detr-resnet-50 | Hugging Face / Meta | Apache-2.0 on model card | No |
+| yolo26n.pt | Ultralytics assets | AGPL-3.0 notice in checkpoint | No |
+| yolov8n.pt | Ultralytics assets | AGPL-3.0 notice in checkpoint | No |
+
+Revisions, URLs, SHA-256 values, and checkpoint metadata are recorded in
+`reproducibility/models.yaml`. Model weights must not be added to a publication
+archive.
+
+## Data
+
+### Microsoft COCO 2017
+
+The official COCO site describes its annotations as Creative Commons
+Attribution 4.0. Each image is governed by its respective owner and Flickr
+license, so do not assume the annotation and image terms are identical.
+Official Terms of Use: https://cocodataset.org/#termsofuse
+
+This repository does not distribute real COCO images, masks or composites
+derived from them, or person contact sheets. Users obtain the data from the
+official URL and review the applicable terms on their own responsibility.
+Locally generated annotations containing image IDs must also be excluded from
+publication archives.
+
+### Procedurally generated data
+
+`datasets.tools.make_synthetic` locally creates original synthetic material
+from this project. Generated data are not included in the repository. See
+`LICENSE_SCOPE.md` for the scope of applicable rights.
+
+## Containers
+
+`infra/docker/Dockerfile` references an NVIDIA NGC PyTorch container, but the
+container image itself is not distributed by this repository. NVIDIA NGC terms
+separately apply to its acquisition and use:
+https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch
+
+---
+
+# 日本語
+
+## 第三者通知
+
 更新日: 2026-08-17 (UTC)
 
 本リポジトリ固有のライセンスは、以下の第三者ソフトウェア、モデル、データ、

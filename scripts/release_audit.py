@@ -80,6 +80,18 @@ UNSUPPORTED_RUNTIME_PINS = {
     "torchvision==0.22.1",
     "transformers==4.49.0",
 }
+BILINGUAL_PUBLIC_DOCS = {
+    "README.md",
+    "CITATION.md",
+    "COMMERCIAL_USE.md",
+    "CONTRIBUTING.md",
+    "LICENSE_SCOPE.md",
+    "REPRODUCIBILITY.md",
+    "RESPONSIBLE_USE.md",
+    "SECURITY.md",
+    "THIRD_PARTY_NOTICES.md",
+    "infra/aws/README.md",
+}
 
 
 def relative_files(root: Path) -> list[Path]:
@@ -155,6 +167,16 @@ def audit(root: Path) -> list[str]:
         ]
         if len(notices) < 3:
             errors.append("NOTICE must contain the required attribution lines")
+
+    for name in sorted(BILINGUAL_PUBLIC_DOCS & names):
+        text = (root / name).read_text(encoding="utf-8")
+        english_marker = "English (primary)"
+        japanese_marker = "# 日本語\n"
+        if english_marker not in text or japanese_marker not in text:
+            errors.append(f"public document is not bilingual: {name}")
+        elif text.index(english_marker) > text.index(japanese_marker):
+            errors.append(f"public document is not English-first: {name}")
+
     if "LICENSE" in names and not (root / "LICENSE").read_text(encoding="utf-8").startswith(
         "# PolyForm Noncommercial License 1.0.0"
     ):

@@ -1,5 +1,5 @@
-name: Commercial license inquiry
-description: Ask U-Rec Inc. about separate terms for commercial use (public form; no secrets).
+name: Commercial license inquiry / 商用利用許諾の相談
+description: Ask U-Rec Inc. about commercial terms. / U-Rec Inc.へ商用条件を相談します（公開フォーム）。
 title: "[Commercial license] "
 labels:
   - licensing
@@ -10,24 +10,26 @@ body:
         Commercial permissions for this project are reviewed and granted by
         U-Rec Inc. This issue is public. Do not include customer names,
         credentials, confidential designs, pricing, or contract terms.
+        本プロジェクトの商用利用許諾はU-Rec Inc.が審査・発行します。このIssueは
+        公開されます。顧客名、認証情報、機密設計、価格、契約条件を記載しないでください。
   - type: input
     id: organization
     attributes:
-      label: Organization or individual
-      description: A public name is sufficient for the initial contact.
+      label: Organization or individual / 組織名または個人名
+      description: A public name is sufficient. / 初回連絡では公開可能な名称だけで構いません。
     validations:
       required: true
   - type: textarea
     id: use
     attributes:
-      label: Intended use
-      description: Describe the product/service and whether software will be distributed.
+      label: Intended use / 想定用途
+      description: Describe the product/service and distribution. / 製品・サービスと配布形態を説明してください。
     validations:
       required: true
   - type: textarea
     id: components
     attributes:
-      label: Components
-      description: Identify the project components and third-party models you expect to use.
+      label: Components / 利用コンポーネント
+      description: Identify project components and third-party models. / 利用予定の構成要素と第三者モデルを記載してください。
     validations:
       required: true

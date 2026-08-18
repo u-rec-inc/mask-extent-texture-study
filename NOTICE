@@ -7,3 +7,17 @@ The Required Notice lines above are notices for the PolyForm Noncommercial
 License 1.0.0. Third-party components and model weights are excluded from the
 project licenses and remain subject to their own terms. See
 THIRD_PARTY_NOTICES.md and LICENSE_SCOPE.md.
+
+Japanese reference translation / 日本語参考訳（上記英語のRequired Noticeが正文です）:
+
+Copyright 2026 Yoshihiro Kanno and the mask-extent-texture-study contributors.
+出典: Yoshihiro Kannoによるmask-extent-texture-study、U-Rec Inc.における研究
+(https://github.com/u-rec-inc/mask-extent-texture-study)。
+ソフトウェアまたは方法を公開物で利用する場合は、本NOTICEを保持し、
+CITATION.cffに従って出典を明記してください。
+商用利用許諾はU-Rec Inc.が管理・発行します。COMMERCIAL_USE.mdを参照してください。
+
+上記Required NoticeはPolyForm Noncommercial License 1.0.0に基づく表示です。
+第三者コンポーネントとモデル重みは本プロジェクトのライセンス対象外であり、
+それぞれの条件が適用されます。THIRD_PARTY_NOTICES.mdおよびLICENSE_SCOPE.mdを
+参照してください。

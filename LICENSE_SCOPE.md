@@ -1,4 +1,62 @@
-# ライセンス範囲
+# License Scope
+
+- English (primary) / [日本語](#日本語)
+
+This repository applies two licenses according to the type of material. This
+document explains the intended scope and is not legal advice.
+
+## Software
+
+Python code, scripts, Dockerfiles, CI configuration, JSON Schemas, runtime
+configuration, and manifests are provided under the **PolyForm Noncommercial
+License 1.0.0** included in the root `LICENSE` file.
+
+You may use, modify, and redistribute them for noncommercial purposes in
+accordance with that license. When redistributing them, retain `LICENSE` and
+`NOTICE`. If you use this software's code or methods in a public work, provide
+attribution as specified in `CITATION.cff`.
+
+## Documentation, examples, and procedurally generated materials
+
+Markdown documentation and configuration examples created by this project,
+along with original synthetic material that can be generated using
+`datasets.tools.make_synthetic`, are licensed under **Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)** to the extent
+applicable copyright and database rights exist. The official license text is
+included in `LICENSES/CC-BY-NC-4.0.txt`.
+
+This code repository does not distribute a paper, research figures, reported
+metrics, run records, or generated synthetic datasets. If output produced by
+this software contains third-party material, this license does not grant rights
+to that material.
+
+Suggested attribution:
+
+> Based on “mask-extent-texture-study” by Yoshihiro Kanno (U-Rec Inc. research),
+> https://github.com/u-rec-inc/mask-extent-texture-study, CC BY-NC 4.0; modified.
+
+## Commercial use
+
+Commercial use is outside the public licenses. **U-Rec Inc.** issues commercial
+permissions, proposes their terms, and acts as the contracting party for this
+project. Contact U-Rec Inc. before use to discuss and enter into a separate
+agreement. Use the repository issue tracker without including confidential
+information.
+
+A commercial permission from this project does not include third-party rights
+to Ultralytics, model weights, COCO images, or similar materials.
+
+## Exclusions
+
+The project licenses do not apply to third-party libraries, model weights,
+real COCO images, cited works, or third-party trademarks that this repository
+does not redistribute. See `THIRD_PARTY_NOTICES.md` for details.
+
+---
+
+# 日本語
+
+## ライセンス範囲
 
 このリポジトリは、対象物の種類に応じて2つのライセンスを適用します。
 これは利用条件の説明であり、法的助言ではありません。
