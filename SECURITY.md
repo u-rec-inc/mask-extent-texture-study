@@ -1,13 +1,57 @@
 # Security Policy
 
+- English (primary) / [日本語](#日本語)
+
 ## Reporting
+
+If you discover a vulnerability, secret, personal information, or an
+inappropriate file in a publication artifact, do not post details in a public
+issue. Report it through GitHub Private Vulnerability Reporting when available.
+If that feature is unavailable, open an issue that contains no confidential
+information and request a private contact method.
+
+## Supported version
+
+Security fixes generally cover only the latest `main` and the latest release.
+Official releases do not include model weights, COCO images, generated
+composites, run results, papers, or local ledgers. Create publication archives
+with `scripts/make_release.py`.
+
+## Dependency baseline
+
+The supported validation baseline for normal use and CI is Python 3.12,
+setuptools 83.0.0, PyTorch 2.13.0, torchvision 0.28.0, and Transformers 5.5.0.
+Validation covers SHA-256 checks for pinned DETR artifacts, model loading, CPU
+inference, and the test suite. CI audits both the installed environment and
+unsuffixed versions in `requirements/security-baseline.txt` so CPU/CUDA package
+suffixes cannot cause advisory checks to be skipped.
+
+`requirements/research-cu126-legacy.lock` records the environment used for the
+reported work and is not a supported runtime. The older PyTorch, Transformers,
+and setuptools versions pinned there have known security advisories. If you
+must use it, run it in a temporary network-isolated environment, accept only
+inputs matching the recorded manifests and hashes, and provide no credentials.
+Do not use it for a public service, a shared server, an unknown checkpoint, or
+an unknown model repository.
+
+Even with the supported versions, treat external model configurations and
+checkpoints as executable content and verify their source, revision, and hash.
+Because numerical outputs are not identical between the reported environment
+and the supported versions, regenerate thresholds and baseline metrics for any
+new evaluation performed with the supported versions.
+
+---
+
+# 日本語
+
+## 報告
 
 脆弱性、秘密情報、個人情報または公開物への不適切なファイル混入を発見した
 場合は、公開Issueへ詳細を書かず、GitHubのPrivate vulnerability reporting
 （有効な場合）から報告してください。利用できない場合は、機密情報を含めずに
 Issueで非公開連絡方法を依頼してください。
 
-## Supported version
+## サポート対象バージョン
 
 セキュリティ修正は原則として最新の `main` と最新リリースだけを対象とします。
 モデル重み、COCO画像、生成composite、run結果、論文、ローカル台帳は公式リリースに含めません。

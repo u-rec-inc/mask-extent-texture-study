@@ -1,4 +1,50 @@
-# infra/aws — Legacy研究構成の参照テンプレート
+# infra/aws — Reference Templates for the Legacy Research Configuration
+
+- English (primary) / [日本語](#日本語)
+
+These are **non-deployable templates** that document a historical research
+configuration. The agent (Planner/Runner) does not create any AWS resources.
+The corresponding Dockerfile reproduces a reported environment with known
+vulnerabilities and therefore stops builds by default. Do not use it for normal
+operations or public services.
+
+## Architecture (research specification §3)
+
+- Region: `us-west-2`
+- Orchestration: Step Functions (`stepfunctions.asl.json`)
+- GPU experiments: AWS Batch (`batch-compute-environment.json`,
+  `batch-job-definition.json`)
+  - `g6.2xlarge`, 1 GPU, 8 vCPUs, 28 GiB RAM, 60-minute timeout, 1 retry
+  - The job container has no network access
+- Inputs and artifacts: encrypted S3 with a dedicated KMS key
+- Experiment state: DynamoDB; logs: CloudWatch and S3
+- Administrative access: Session Manager; do not open port 22
+- Cost controls: Batch `maxvCpus=8`, job timeout, and AWS Budgets Action
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `batch-compute-environment.json` | Compute-environment template (min/desired 0, max 8, On-Demand) |
+| `batch-job-definition.json` | Job definition (1 GPU, timeout, retry, no network) |
+| `stepfunctions.asl.json` | Plan → Gate → Batch (`.sync`) → Evaluate → Choice loop |
+| `iam-roles.json` | Role policies for Planner, Scheduler, GPUJob, Evaluator, and HumanAdmin |
+
+## Records required when reviewing the legacy configuration in isolation
+
+1. Push the `infra/docker` image to ECR and record and pin its digest.
+2. Create a KMS key and an encrypted S3 bucket.
+3. Create the Batch compute environment, queue, and job definition.
+4. Create the Step Functions state machine and enable Batch `.sync`
+   integration.
+5. Configure a Budgets Action to stop Batch when the limit is exceeded.
+6. Enable text-only Bedrock invocation logs; keep image logging disabled.
+
+---
+
+# 日本語
+
+## Legacy研究構成の参照テンプレート
 
 これらは過去の研究構成を説明する**非デプロイ用テンプレート**である。
 エージェント (Planner/Runner) はAWSリソースを一切作成しない。

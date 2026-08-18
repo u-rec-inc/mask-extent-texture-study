@@ -1,5 +1,58 @@
 # Responsible Use
 
+- English (primary) / [日本語](#日本語)
+
+This repository contains research code that generates and evaluates digital
+textures intended to reduce person-detector responses. The purpose of
+publication is to measure model weaknesses in controlled environments and
+support defenses, evaluation, and reproducible research.
+
+## Intended uses
+
+- Research and evaluation using models and data with the owner's or
+  administrator's authorization
+- Testing detector robustness, threshold sensitivity, and transferability
+- Developing defenses, audit procedures, and reproducible evaluation systems
+- Educational experiments with synthetic data
+
+## Out-of-scope uses
+
+- Evading or disrupting deployed monitoring or safety systems
+- Targeting people, facilities, or services without consent or authorization
+- Uses that harm people, property, or public safety
+- Misrepresenting experimental results as evidence of real-world effectiveness
+
+The code is limited to digital compositing. It does not establish printability,
+implementation as clothing, or effectiveness in physical environments. Model
+weights, images of real people, and completed textures are not distributed.
+
+## Review before publication or provision
+
+Before a new release, distribution accessible from outside Japan, or direct
+provision to an external party, a responsible person at U-Rec Inc. must review
+and record the following:
+
+- Perform an export-control review of the source, dependencies, destination,
+  and intended use
+- Exclude images of real people, model weights, completed textures, and
+  target-specific evasion procedures
+- Confirm that no new physical-evasion capability or deployed-environment scope
+  has been added
+- Return changes that broaden capabilities or use boundaries to legal and
+  safety review before publication
+
+Do not assume that an export-control exception applies solely because the
+source is publicly available.
+
+This document is not an additional license condition. Legal terms are defined
+by `LICENSE` and `LICENSE_SCOPE.md`; third-party terms are described in
+`THIRD_PARTY_NOTICES.md`. Report vulnerabilities or safety concerns according
+to `SECURITY.md`.
+
+---
+
+# 日本語
+
 このリポジトリには、人物検出モデルの応答を低下させるデジタルテクスチャを
 生成・評価する研究コードが含まれます。公開の目的は、モデルの弱点を管理された
 環境で測定し、防御、評価、再現研究へ役立てることです。

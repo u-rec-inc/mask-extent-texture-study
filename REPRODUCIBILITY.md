@@ -1,4 +1,179 @@
-# 再現手順
+# Reproducibility Guide
+
+- English (primary) / [日本語](#日本語)
+
+This document is the entry point for validating the code, configuration,
+dataset-construction procedures, and experiment plans. This code-only
+repository does not distribute a paper, reported metrics, run records,
+generated images, model weights, or real COCO images.
+
+## 1. CPU validation
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade 'pip==26.2.1' 'setuptools==83.0.0'
+python -m pip install torch==2.13.0 torchvision==0.28.0 \
+  --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e '.[dev,analysis,holdout]'
+python -m pip check
+pip-audit --local --progress-spinner off
+pip-audit --requirement requirements/security-baseline.txt \
+  --no-deps --disable-pip --progress-spinner off
+pytest -q
+python scripts/release_audit.py
+```
+
+Tests that require an external model, GPU, or COCO data are explicitly skipped
+when those inputs are unavailable.
+
+## 2. Procedurally generated data
+
+A local fixture containing no real people can be regenerated from a fixed
+seed.
+
+```bash
+python -m datasets.tools.make_synthetic
+```
+
+The output is written to `datasets/synthetic_dev_v1/data/` and is excluded from
+Git. Generation parameters are recorded in
+`datasets/manifests/synthetic_dev_v1.yaml`.
+
+## 3. Reported GPU environment (legacy; isolated use only)
+
+The reference environment is CPython 3.12.3, Ubuntu 24.04, NVIDIA L4, CUDA
+12.6, and PyTorch 2.7.1+cu126. See
+`requirements/research-cu126-legacy.lock` for the complete version list and
+`reproducibility/environment.yaml` for the hardware and container digest.
+
+> **Security warning:** This legacy lock contains versions of PyTorch,
+> Transformers, and setuptools with known vulnerabilities. Do not use it for
+> normal operation, a public service, a shared server, or an unknown model or
+> checkpoint. Use it only when review of the reported environment is necessary,
+> with network access disabled, no credentials present, and only inputs whose
+> revisions and SHA-256 values match the recorded manifests.
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade 'pip==26.2.1' 'setuptools==78.1.0'
+python -m pip install \
+  --extra-index-url https://download.pytorch.org/whl/cu126 \
+  -r requirements/research-cu126-legacy.lock
+python -m pip install --no-deps -e .
+```
+
+This lock targets Linux x86_64 with CUDA 12.6. Bit-for-bit agreement of
+optimization outputs is not guaranteed with a different GPU or driver.
+
+Use the supported versions in section 1 for normal validation. With
+Transformers 5.5.0, validation covers matching hashes for the three pinned
+DETR artifact files, model loading, and CPU inference. Its logits and boxes are
+not exactly identical to the reported version 4.49.0. Therefore, regenerate
+calibration thresholds and baseline metrics when performing a new evaluation
+with the supported versions.
+
+The legacy Dockerfile also stops builds by default. Only when isolated
+reproduction is required and the risks have been reviewed, explicitly pass
+`--build-arg ALLOW_LEGACY_RESEARCH_ENV=1`.
+
+## 4. External models
+
+URLs, revisions, and SHA-256 values are pinned in
+`reproducibility/models.yaml`. Review third-party terms before downloading.
+
+```bash
+python scripts/fetch_models.py --allow-missing
+python scripts/fetch_models.py --download --accept-third-party-licenses
+```
+
+All weights are excluded from Git tracking and publication archives.
+
+## 5. COCO inputs
+
+Review the COCO Terms of Use and each image's Flickr license before running
+these commands.
+
+```bash
+python -m datasets.tools.fetch_coco --accept-terms
+for manifest in datasets/manifests/coco_person_v{1,2,3,4,5,6}.yaml \
+                datasets/manifests/coco_person_v1xl.yaml; do
+  python -m datasets.tools.make_coco_person --manifest "$manifest"
+done
+```
+
+Input archive hashes and construction targets are recorded in
+`reproducibility/datasets.yaml`. COCO-derived images, annotations, masks, and
+composites are excluded from Git.
+
+## 6. Calibration and baseline
+
+Evaluation thresholds and baseline metrics are research results, so this code
+repository does not contain fixed values. After building the data referenced
+by the current charter, generate them locally.
+
+```bash
+python -m experiments.compositor.build_controls --splits calibration dev
+python -m evaluator.calibration
+mkdir -p .local/baseline
+python -m evaluator.run_eval \
+  --run .local/baseline \
+  --composites datasets/coco_person_v2/composites \
+  --split dev
+cp .local/baseline/metrics.json evaluator/baseline_metrics.json
+```
+
+`evaluator/calibration_thresholds.json` and
+`evaluator/baseline_metrics.json` are ignored by Git. Record the data, model,
+and revision used to generate them in your own environment.
+
+## 7. Experiment plans
+
+Reproduction parameters are in `reproducibility/experiments.yaml`. Preserved
+plan examples are in `examples/plans/`; other plans are materialized from the
+manifest.
+
+```bash
+repro_dir=$(mktemp -d)
+python scripts/materialize_plan.py R-0017 \
+  --plan-out "$repro_dir/plan.json" \
+  --charter-out "$repro_dir/charter.yaml"
+UREC_CHARTER="$repro_dir/charter.yaml" \
+  python experiments/runner.py \
+  --plan "$repro_dir/plan.json" \
+  --out "$repro_dir/R-0017"
+UREC_CHARTER="$repro_dir/charter.yaml" \
+  python evaluator/run_eval.py --run "$repro_dir/R-0017" --split dev
+```
+
+Results are created only in the user's local environment. Do not commit
+`runs/`, `final_eval*/`, or generated `sweep` artifacts to this repository.
+
+## 8. Analysis code
+
+`sweep/` contains analysis programs only. They use locally generated metrics,
+composites, and annotations to produce CSV, JSON, PNG, and TeX files. Generated
+artifacts and the paper manuscript are outside the distribution scope of this
+code repository.
+
+## 9. Code archive
+
+Run the following command from a clean commit:
+
+```bash
+python scripts/make_release.py
+```
+
+The script creates an archive with `git archive`, extracts and rechecks it for
+secrets, images, PDFs, model weights, run results, papers, and missing license
+files, and then prints its SHA-256 value.
+
+---
+
+# 日本語
+
+## 再現手順
 
 この文書は、コード、設定、データ構築手順、実験計画を検証するための入口です。
 このコード専用リポジトリは論文、報告済みmetrics、run記録、生成画像、モデル重み、

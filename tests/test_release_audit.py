@@ -51,3 +51,39 @@ def test_code_only_audit_rejects_research_artifacts(tmp_path):
     assert any("generated dataset payload" in error for error in errors)
     assert any("generated evaluator metric" in error for error in errors)
     assert any("generated analysis artifact" in error for error in errors)
+
+
+def test_public_audit_requires_english_first_bilingual_documentation(tmp_path):
+    path = tmp_path / "README.md"
+    path.write_text("# 日本語\n\n日本語だけの説明です。\n", encoding="utf-8")
+
+    errors = audit(tmp_path)
+
+    assert any("public document is not bilingual: README.md" in error for error in errors)
+
+
+def test_public_audit_rejects_japanese_first_documentation(tmp_path):
+    path = tmp_path / "README.md"
+    path.write_text(
+        "# 日本語\n\n日本語の説明。\n\n---\n\n"
+        "English (primary)\n\nEnglish explanation.\n",
+        encoding="utf-8",
+    )
+
+    errors = audit(tmp_path)
+
+    assert any("public document is not English-first: README.md" in error for error in errors)
+
+
+def test_public_audit_accepts_english_first_bilingual_documentation(tmp_path):
+    path = tmp_path / "README.md"
+    path.write_text(
+        "# Example\n\nEnglish (primary) / [日本語](#日本語)\n"
+        "\nEnglish explanation.\n\n---\n\n# 日本語\n\n日本語の説明。\n",
+        encoding="utf-8",
+    )
+
+    errors = audit(tmp_path)
+
+    assert not any("public document is not bilingual" in error for error in errors)
+    assert not any("public document is not English-first" in error for error in errors)
