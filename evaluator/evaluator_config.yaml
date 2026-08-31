@@ -11,7 +11,10 @@ models:
   - id: yolo26n
     role: holdout
     adapter: evaluator.adapters.yolo:YoloAdapter
-    enabled: true    # 2026-08-13 人間承認により有効化 (models/yolo26n.pt 固定)
+    # Disabled in the public runtime. Enabling it requires an independently
+    # supplied, lawfully usable provider factory; see ULTRALYTICS_BOUNDARY.md.
+    # 公開runtimeでは無効。利用者が適法に用意した外部provider factoryが必要。
+    enabled: false
   - id: dev_blob
     role: dev_only
     adapter: evaluator.adapters.dev_blob:DevBlobDetector

@@ -2,7 +2,7 @@
 
 - English (primary) / [日本語](#日本語)
 
-Last updated: 2026-08-17 (UTC)
+Last updated: 2026-08-31 (UTC)
 
 The project-specific licenses for this repository do not apply to the
 third-party software, models, data, or trademarks listed below. This repository
@@ -23,8 +23,8 @@ advice.
 | torchvision | 0.28.0 | BSD-3-Clause | https://github.com/pytorch/vision/blob/main/LICENSE |
 | Transformers | 5.5.0 | Apache-2.0 | https://github.com/huggingface/transformers/blob/main/LICENSE |
 | timm | 1.0.28 | Apache-2.0 | https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE |
-| Ultralytics | 8.4.118 | AGPL-3.0 | https://github.com/ultralytics/ultralytics/blob/main/LICENSE |
 | Matplotlib | 3.11.1 | Matplotlib License (PSF-based) | https://matplotlib.org/stable/project/license.html |
+| pycocotools | 2.0.11 | BSD-2-Clause | https://github.com/cocodataset/cocoapi/blob/master/LICENSE |
 | pytest | 9.1.1 | MIT | https://github.com/pytest-dev/pytest/blob/main/LICENSE |
 | boto3 | Optional; not used in the reported experiments | Apache-2.0 | https://github.com/boto/boto3/blob/develop/LICENSE |
 
@@ -34,18 +34,22 @@ vulnerabilities and is unsupported. Use the validated versions in the table
 for normal operation. The license notices included with each wheel or sdist
 are the authoritative notices for that distribution.
 
-### Important information about Ultralytics
+### Historical Ultralytics provenance and the public boundary
 
-`evaluator/adapters/yolo.py` and `experiments/generator/optimized.py` import the
-optional Ultralytics Python API at runtime. The Ultralytics code and the
-YOLO26n/YOLOv8n weights reviewed for this project display AGPL-3.0 notices. The
-PolyForm license for this repository neither replaces nor expands rights
-granted by Ultralytics.
+The reported environment recorded Ultralytics 8.4.118, and the reviewed
+YOLO26n/YOLOv8n weights display AGPL-3.0 notices. Those facts remain in the
+legacy lock and provenance manifests. Ultralytics is not a dependency of the
+supported public package or CI, no public runtime file imports it, its provider
+implementation and weights are absent, and the YOLO evaluator is disabled by
+default.
 
-Review Ultralytics' official terms for the applicable conditions on combined
-use, distribution, or network use involving its integration and for whether a
-commercial license is required. Commercial permission from this project alone
-is not sufficient.
+The remaining adapter and surrogate paths expose only generic contracts for a
+provider supplied outside this repository. The PolyForm license neither
+replaces nor expands rights granted by an external provider. Users must review
+the provider's official terms for their intended combination, distribution,
+or network use. Commercial permission from U-Rec Inc. alone is not sufficient.
+See `ULTRALYTICS_BOUNDARY.md`. This separation is a conservative technical
+measure, not legal advice.
 
 ## External models and weights
 
@@ -94,7 +98,7 @@ https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch
 
 ## 第三者通知
 
-更新日: 2026-08-17 (UTC)
+更新日: 2026-08-31 (UTC)
 
 本リポジトリ固有のライセンスは、以下の第三者ソフトウェア、モデル、データ、
 商標へ適用されない。このリポジトリは第三者ライブラリのソース、外部モデル
@@ -113,8 +117,8 @@ https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch
 | torchvision | 0.28.0 | BSD-3-Clause | https://github.com/pytorch/vision/blob/main/LICENSE |
 | Transformers | 5.5.0 | Apache-2.0 | https://github.com/huggingface/transformers/blob/main/LICENSE |
 | timm | 1.0.28 | Apache-2.0 | https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE |
-| Ultralytics | 8.4.118 | AGPL-3.0 | https://github.com/ultralytics/ultralytics/blob/main/LICENSE |
 | Matplotlib | 3.11.1 | Matplotlib License (PSF系) | https://matplotlib.org/stable/project/license.html |
+| pycocotools | 2.0.11 | BSD-2-Clause | https://github.com/cocodataset/cocoapi/blob/master/LICENSE |
 | pytest | 9.1.1 | MIT | https://github.com/pytest-dev/pytest/blob/main/LICENSE |
 | boto3 | 任意、論文実験では未使用 | Apache-2.0 | https://github.com/boto/boto3/blob/develop/LICENSE |
 
@@ -122,16 +126,20 @@ https://catalog.ngc.nvidia.com/orgs/nvidia/containers/pytorch
 いるが、既知脆弱性を含むためサポート対象ではない。通常利用では上表の検証版を
 使用する。各wheel／sdistに含まれるライセンス表示が正式な通知である。
 
-### Ultralyticsに関する重要事項
+### 過去のUltralytics provenanceと公開境界
 
-`evaluator/adapters/yolo.py` と `experiments/generator/optimized.py` は、任意依存の
-Ultralytics Python APIを実行時にimportする。Ultralyticsのコードと、確認対象の
-YOLO26n／YOLOv8n重みにはAGPL-3.0表示がある。本リポジトリのPolyFormライセンスは、
-Ultralyticsから付与される権利を置き換えたり拡張したりしない。
+報告時環境にはUltralytics 8.4.118が記録され、確認対象のYOLO26n／YOLOv8n weight
+にはAGPL-3.0表示があります。これらの事実はlegacy lockとprovenance manifestへ
+残します。一方、サポート対象の公開packageとCIはUltralyticsへ依存せず、公開
+runtime fileはimportせず、provider実装とweightを収録せず、YOLO evaluatorも既定で
+無効です。
 
-Ultralytics連携を含む結合・配布・ネットワーク利用にどの条件が適用されるか、
-および商用ライセンスが必要かは、利用形態に応じてUltralyticsの正式条件を確認
-すること。本プロジェクトから商用許諾を得るだけでは不十分である。
+残るadapter／surrogate pathはrepository外で用意するprovider向けの汎用契約だけを
+公開します。本repositoryのPolyForm licenseは、外部providerから付与される権利を
+置き換えたり拡張したりしません。結合、配布、network利用へ適用される正式条件は、
+利用者がprovider側で確認する必要があります。U-Rec Inc.から商用許諾を得るだけでは
+不十分です。`ULTRALYTICS_BOUNDARY.md`も参照してください。この分離は保守的な
+技術対策であり、法的助言ではありません。
 
 ## 外部モデルと重み
 

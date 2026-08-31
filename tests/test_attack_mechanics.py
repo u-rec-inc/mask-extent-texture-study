@@ -88,24 +88,6 @@ def test_default_params_backward_compatible():
         assert key in DEFAULT_PARAMS
 
 
-def _yolov8n_available() -> bool:
-    from pathlib import Path
-
-    if not Path("models/yolov8n.pt").exists():
-        return False
-    try:
-        import ultralytics  # noqa: F401
-    except ImportError:
-        return False
-    return True
-
-
-@pytest.mark.skipif(not _yolov8n_available(), reason="models/yolov8n.pt / ultralytics 未導入")
-def test_yolo_surrogate_path_runs_and_tile_valid():
-    spec = _run({"surrogate": "yolov8n", "eot_samples": 2, "yolo_random_offsets": True})
-    assert spec.tile.shape == (64, 64, 3) and spec.tile.dtype == np.uint8
-
-
 def test_letterbox_random_offsets_fill_canvas():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     from experiments.generator.optimized import _letterbox_batch

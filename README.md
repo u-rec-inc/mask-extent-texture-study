@@ -17,12 +17,19 @@ results, run records, generated images, real COCO images, model weights,
 optimized textures, or composites. Runtime data and artifacts are excluded
 from version control.
 
+A separate archival deposit for the paper and disclosure-reviewed aggregate
+artifacts is planned but is **not yet public and has no DOI**. See
+[`ARCHIVAL_DEPOSIT.md`](ARCHIVAL_DEPOSIT.md) for its strict inclusion and
+exclusion manifest, and [`PROVENANCE.md`](PROVENANCE.md) for the distinction
+between the reported-run source snapshot and the eventual public release.
+
 ## Implementation scope
 
 - Deterministic heuristic planner and optional Amazon Bedrock planner
 - JSON Schema experiment plans and a Policy Gate
 - Solid, camouflage, random, and optimized texture generators
-- Evaluation adapters for Faster R-CNN, DETR, and YOLO
+- Evaluation adapters for Faster R-CNN and DETR, plus a disabled generic
+  provider boundary for the historically recorded YOLO holdout
 - Evaluator integrity checks, stopping decisions, and report generation
 - Commands for dataset construction, experiment-plan restoration, and
   statistical analysis
@@ -31,6 +38,25 @@ from version control.
 The `optimized` generator implements digital suppression of person scores for
 publicly available models. Review [`RESPONSIBLE_USE.md`](RESPONSIBLE_USE.md)
 before use for the publication rationale and operating boundaries.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Plan["Experiment plan"] --> Gate["Policy Gate"]
+    Gate --> Runner["Human-started runner"]
+    Inputs["User-provided data and model files"] --> Runner
+    Runner --> Generator["Texture generator"]
+    Generator --> Compositor["Proxy-mask compositor"]
+    Inputs --> Compositor
+    Compositor --> Evaluator["Fixed evaluator"]
+    Inputs --> Evaluator
+    Evaluator --> Analysis["Local metrics and analysis"]
+```
+
+The diagram describes the executable pipeline, not distributed artifacts.
+Inputs, generated textures, composites, thresholds, metrics, and analysis
+outputs remain in the user's local environment.
 
 ## Setup and validation
 
@@ -86,6 +112,24 @@ outputs, datasets, calibration thresholds, or baseline metrics. To use the
 analysis code, place artifacts you generated yourself at the local paths
 specified by each command.
 
+`sweep/coco_ap.py` provides standard COCO person bbox AP/AR that is not tied to
+the calibrated high-score decision threshold.
+Its output is aggregate-only: predictions, image IDs, source filenames, and
+per-image results are never serialized. For the 116-image v1xl sensitivity
+evaluation that excludes optimizer-input scenes, use `--exclude-first 16`.
+This subset is not an independent replication; see the complete command in
+[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md#8-analysis-code).
+
+## External detector-provider boundary
+
+This package and its CI do not install or import Ultralytics, bundle its
+provider code or weights, or download those weights. The YOLO names and
+versions in the manifests are historical provenance. The evaluator entry is
+disabled by default; the historical surrogate parameters require an explicit
+`module:function` provider kept outside this repository. See
+[`ULTRALYTICS_BOUNDARY.md`](ULTRALYTICS_BOUNDARY.md) for the two provider
+contracts, local hash-verification procedure, and U-Rec Inc. release gate.
+
 ## Boundaries and limitations
 
 - A mask is a proxy person region, not the clothing region itself.
@@ -97,7 +141,8 @@ specified by each command.
   the primary experiments.
 - Hash comparison is an application-level check, not an operating-system-level
   immutability guarantee.
-- Third-party terms apply to the Ultralytics integration and external weights.
+- Third-party terms apply to every independently supplied provider and weight;
+  U-Rec Inc. permission does not grant those third-party rights.
 
 ## Licensing and attribution
 
@@ -132,18 +177,42 @@ segmentationの交差を代理マスクとして使います。衣服セグメ�
 COCO実画像、モデル重み、最適化済みテクスチャ、compositeは収録しません。
 実行時に作られるデータと成果物はGit管理外です。
 
+論文と開示確認済み集計成果物は別のアーカイブへdepositする計画ですが、
+**現時点では未公開でDOIも未付与**です。収録・除外manifestは
+[`ARCHIVAL_DEPOSIT.md`](ARCHIVAL_DEPOSIT.md)、報告時ソースsnapshotと将来の
+公開releaseの区別は [`PROVENANCE.md`](PROVENANCE.md) を参照してください。
+
 ## 実装範囲
 
 - 決定論的heuristic plannerと任意のAmazon Bedrock planner
 - JSON Schemaによる実験計画とPolicy Gate
 - solid、camo、random、optimizedの各テクスチャ生成器
-- Faster R-CNN、DETR、YOLO向け評価アダプター
+- Faster R-CNN、DETR向け評価adapter、および過去に記録したYOLO holdout用の
+  既定無効な汎用provider境界
 - 評価器の整合性検査、停止判定、レポート生成
 - データ構築、実験計画復元、統計解析のコマンド
 - Docker／AWS Batchの参照構成
 
 `optimized`生成器は、公開モデルに対するデジタルなperson-score抑制を実装します。
 公開前提と利用境界は [`RESPONSIBLE_USE.md`](RESPONSIBLE_USE.md) を確認してください。
+
+## アーキテクチャ
+
+```mermaid
+flowchart LR
+    Plan["実験計画"] --> Gate["Policy Gate"]
+    Gate --> Runner["人間が開始するrunner"]
+    Inputs["利用者が用意するdataとmodel file"] --> Runner
+    Runner --> Generator["Texture generator"]
+    Generator --> Compositor["代理mask compositor"]
+    Inputs --> Compositor
+    Compositor --> Evaluator["固定evaluator"]
+    Inputs --> Evaluator
+    Evaluator --> Analysis["ローカルmetricsと解析"]
+```
+
+この図は実行pipelineを示すもので、配布成果物を示すものではありません。入力、
+生成texture、composite、閾値、metrics、解析出力は利用者のlocal環境に残ります。
 
 ## セットアップと検証
 
@@ -197,6 +266,22 @@ python -m datasets.tools.make_synthetic
 baseline metricsは公開コードに含めません。解析コードを使う場合は、利用者自身が
 生成した成果物を各コマンドで指定されるローカルパスへ配置してください。
 
+`sweep/coco_ap.py` は、校正済み高score判定閾値に固定されない標準COCO person bbox
+AP/ARを計算します。
+出力は集計値だけで、prediction、画像ID、source filename、画像別結果を保存しません。
+optimizer入力sceneを除くv1xlの116画像sensitivity評価では `--exclude-first 16` を
+使います。このsubsetは独立replicationではありません。完全なcommandは
+[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md#8-解析コード)を参照してください。
+
+## 外部検出providerの境界
+
+このpackageとCIはUltralyticsをinstall／importせず、そのprovider codeやweightを
+同梱せず、weightをdownloadしません。manifest内のYOLO名とversionは過去の
+provenanceです。evaluator entryは既定で無効で、過去のsurrogate parameterを
+実行するにはrepository外の `module:function` providerを明示する必要があります。
+2つのprovider契約、local hash検証手順、U-Rec Inc.のrelease gateは
+[`ULTRALYTICS_BOUNDARY.md`](ULTRALYTICS_BOUNDARY.md)を参照してください。
+
 ## 境界と制約
 
 - マスクは衣服領域そのものではなく、代理人物領域です。
@@ -204,7 +289,8 @@ baseline metricsは公開コードに含めません。解析コードを使う�
 - RGB範囲内であることは、印刷可能性や物理世界での効果を意味しません。
 - Plannerはコード差分を生成・適用せず、主要実験は人間が開始します。
 - hash照合はアプリケーション上の検査で、OSレベルの不可変性を意味しません。
-- Ultralytics連携と外部重みには第三者条件が適用されます。
+- 利用者が別途用意するproviderとweightには第三者条件が適用され、U-Rec Inc.の
+  許諾はその第三者権利を付与しません。
 
 ## ライセンスと出典
 

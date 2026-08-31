@@ -24,7 +24,7 @@ This hook is an auxiliary safeguard that can be bypassed with `--no-verify`.
 The GitHub branch ruleset must independently require a pull request and the
 status check on the remote.
 
-In an issue or pull request, state the purpose, scope of change, research
+In an authorized pull request, state the purpose, scope of change, research
 assumptions, and validation commands. Do not commit images of real people,
 model weights, generated composites, run results, papers, access tokens, or
 local ledgers.
@@ -44,11 +44,23 @@ pytest -q
 python scripts/release_audit.py
 ```
 
-By submitting a contribution through a pull request, the contributor
-represents that they have the necessary rights and provides it under the same
-license terms currently applied to the relevant files. When adding
-third-party material, update `THIRD_PARTY_NOTICES.md` with its source, version,
-license, and modification status.
+## External contribution policy
+
+The project does not currently accept external pull requests containing code,
+documentation, examples, media, or other copyrightable material. Issues and
+public technical discussion are welcome, but do not attach a proposed patch or
+confidential information.
+
+Before U-Rec Inc. can accept any future external contribution, the contributor
+and U-Rec Inc. must execute a separate written contributor license agreement
+(CLA) that preserves the project's ability to issue commercial permissions.
+The repository's public licenses alone do not give U-Rec Inc. that relicensing
+authority. Until a CLA process is published and completed, maintainers will
+close external contribution pull requests without merging them.
+
+Authorized maintainers adding third-party material must update
+`THIRD_PARTY_NOTICES.md` with its source, version, license, and modification
+status.
 
 For pull requests that validate generated artifacts, record the necessary run
 ID, seed, data manifest, and model revision/hash in the pull-request body. Do
@@ -77,7 +89,7 @@ git config core.hooksPath .githooks
 このhookは `--no-verify` で回避できる補助策です。リモート側ではGitHubの
 branch rulesetによりPull Requestとstatus checkを必須にしてください。
 
-IssueまたはPull Requestでは、目的、変更範囲、研究上の仮定、検証コマンドを
+許可済みPull Requestでは、目的、変更範囲、研究上の仮定、検証コマンドを
 明記してください。実人物画像、モデル重み、生成composite、run結果、論文、
 アクセストークン、ローカル台帳をコミットしないでください。
 
@@ -96,10 +108,20 @@ pytest -q
 python scripts/release_audit.py
 ```
 
-Pull Requestとして提出した寄与は、寄与者が必要な権利を持つことを表明したうえで、
-対象ファイルに現在適用されているものと同じライセンス条件で提供されるものと
-します。第三者素材を追加する場合は、出典、バージョン、ライセンス、改変の有無を
-`THIRD_PARTY_NOTICES.md`へ追記してください。
+## 外部寄与の方針
+
+現在、このprojectはcode、文書、example、mediaその他の著作物を含む外部Pull
+Requestを受け付けません。Issueでの公開技術discussionは歓迎しますが、提案patchや
+機密情報は添付しないでください。
+
+将来U-Rec Inc.が外部寄与を受け入れるには、projectの商用許諾能力を維持できる
+書面のContributor License Agreement（CLA）を、寄与者とU-Rec Inc.の間で別途締結
+する必要があります。repositoryの公開ライセンスだけでは、U-Rec Inc.にその再許諾
+権限は与えられません。CLA手続を公開し締結するまでは、maintainerは外部寄与PRを
+mergeせずcloseします。
+
+許可済みmaintainerが第三者素材を追加する場合は、出典、version、license、改変の
+有無を `THIRD_PARTY_NOTICES.md`へ追記してください。
 
 生成物を使った検証を伴うPRでは、必要なrun ID、seed、データmanifest、モデル
 revision／hashをPR本文へ記載し、生成物そのものは添付しないでください。

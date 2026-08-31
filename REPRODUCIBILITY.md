@@ -7,6 +7,20 @@ dataset-construction procedures, and experiment plans. This code-only
 repository does not distribute a paper, reported metrics, run records,
 generated images, model weights, or real COCO images.
 
+## Scope and provenance
+
+This repository can validate the public implementation, configuration
+structure, input-acquisition procedure, and experiment-plan reconstruction. It
+cannot, by itself, independently verify numerical claims in the paper because
+the reported aggregate values and calibration outputs are not distributed
+here. A separate, disclosure-reviewed aggregate deposit is planned; it is not
+yet public and has no DOI. See [`ARCHIVAL_DEPOSIT.md`](ARCHIVAL_DEPOSIT.md).
+
+The reported-run source snapshot and this disclosure-hardened public source are
+distinct records. Their mapping and the steps for assigning an exact public
+release tag and commit SHA are in [`PROVENANCE.md`](PROVENANCE.md). Do not treat
+the mutable `develop` branch as an archival reproduction target.
+
 ## 1. CPU validation
 
 ```bash
@@ -66,6 +80,10 @@ python -m pip install --no-deps -e .
 
 This lock targets Linux x86_64 with CUDA 12.6. Bit-for-bit agreement of
 optimization outputs is not guaranteed with a different GPU or driver.
+The lock inventories a third-party package used historically, but this public
+source does not contain its provider integration. Do not create that combined
+environment unless you have independently confirmed the terms applicable to
+your use. The supported public package and CI do not install it.
 
 Use the supported versions in section 1 for normal validation. With
 Transformers 5.5.0, validation covers matching hashes for the three pinned
@@ -81,14 +99,23 @@ reproduction is required and the risks have been reviewed, explicitly pass
 ## 4. External models
 
 URLs, revisions, and SHA-256 values are pinned in
-`reproducibility/models.yaml`. Review third-party terms before downloading.
+`reproducibility/models.yaml`. This repository does not acquire model files.
+After independently obtaining files under terms applicable to your use, place
+them at the recorded local paths and verify them with:
 
 ```bash
-python scripts/fetch_models.py --allow-missing
-python scripts/fetch_models.py --download --accept-third-party-licenses
+python scripts/fetch_models.py --models yolo26n yolov8n
 ```
 
-All weights are excluded from Git tracking and publication archives.
+Despite its historical filename, `fetch_models.py` has no network or download
+mode. It verifies only file size and SHA-256. All weights are excluded from Git
+tracking and publication archives.
+
+The YOLO evaluator is disabled by default, and the public source includes no
+provider-specific implementation. Reproducing the historical YOLO evaluation
+or surrogate optimization requires a lawfully supplied provider outside this
+repository and explicit environment-variable configuration. Review
+[`ULTRALYTICS_BOUNDARY.md`](ULTRALYTICS_BOUNDARY.md) before attempting it.
 
 ## 5. COCO inputs
 
@@ -157,6 +184,26 @@ composites, and annotations to produce CSV, JSON, PNG, and TeX files. Generated
 artifacts and the paper manuscript are outside the distribution scope of this
 code repository.
 
+For standard COCO person bbox AP/AR not tied to the calibrated high-score
+decision threshold, run the following on the 116 v1xl images not used by the
+optimizer after generating the local inputs:
+
+```bash
+python sweep/coco_ap.py \
+  --dataset coco_person_v1xl --split dev --exclude-first 16 \
+  --models fasterrcnn detr \
+  --condition clean=datasets/coco_person_v1xl/composites/clean/dev \
+  --condition camo=datasets/coco_person_v1xl/composites/camo/dev \
+  --condition optimized_seed0=.local/R-0036/composites/optimized/dev \
+  --out .local/coco_ap_v1xl_eval116.json
+```
+
+The JSON contains only aggregate AP/AR, counts, and environment/model
+provenance. Predictions, COCO image IDs, filenames, and per-image results are
+not serialized. Add `yolo` to `--models` only after configuring the lawful
+external provider described in `ULTRALYTICS_BOUNDARY.md`. No result JSON is
+distributed in this repository.
+
 ## 9. Code archive
 
 Run the following command from a clean commit:
@@ -169,6 +216,17 @@ The script creates an archive with `git archive`, extracts and rechecks it for
 secrets, images, PDFs, model weights, run results, papers, and missing license
 files, and then prints its SHA-256 value.
 
+After the release pull request is merged, record the exact source identity with:
+
+```bash
+git rev-parse HEAD
+git tag --points-at HEAD
+```
+
+The paper and separate deposit must cite the full 40-character commit SHA and
+release tag. Do not add a DOI to repository metadata until the deposit exists
+and the DOI resolves publicly.
+
 ---
 
 # 日本語
@@ -178,6 +236,19 @@ files, and then prints its SHA-256 value.
 この文書は、コード、設定、データ構築手順、実験計画を検証するための入口です。
 このコード専用リポジトリは論文、報告済みmetrics、run記録、生成画像、モデル重み、
 COCO実画像を配布しません。
+
+## 対象範囲と来歴
+
+本リポジトリでは、公開実装、設定構造、入力取得手順、実験計画の再構成を検証
+できます。一方、報告済み集計値と校正出力は収録しないため、論文の数値主張を
+本リポジトリだけで独立検証することはできません。開示確認済み集計成果物は別の
+depositへ収録する計画ですが、現時点では未公開でDOIも未付与です。詳細は
+[`ARCHIVAL_DEPOSIT.md`](ARCHIVAL_DEPOSIT.md) を参照してください。
+
+報告時ソースsnapshotと、公開用に整備した本ソースは異なる記録です。両者の対応と、
+正確な公開release tag／commit SHAを確定する手順は
+[`PROVENANCE.md`](PROVENANCE.md) にあります。可変な `develop` branchを
+永続的な再現対象として扱わないでください。
 
 ## 1. CPU検証
 
@@ -234,6 +305,10 @@ python -m pip install --no-deps -e .
 
 このlockはLinux x86_64/CUDA 12.6用です。GPUやdriverが異なる環境では、
 最適化出力のbit-for-bit一致を保証しません。
+このlockには過去に使用した第三者packageの記録がありますが、公開sourceには
+そのprovider連携を収録していません。利用形態に適用される条件を独立に確認できる
+までは、その結合環境を構築しないでください。サポート対象の公開packageとCIは
+当該packageをinstallしません。
 
 通常の検証には1節の安全版を使用してください。Transformers 5.5.0については、
 固定revisionのDETR artifact 3ファイルのhash一致、model load、CPU推論まで確認済み
@@ -246,14 +321,21 @@ Legacy Dockerfileも既定ではbuildを停止します。隔離再現が必要�
 ## 4. 外部モデル
 
 URL、revision、SHA-256は `reproducibility/models.yaml` に固定しています。
-第三者条件を確認したうえで取得してください。
+このrepositoryはmodel fileを取得しません。利用形態へ適用される条件のもとで
+利用者が別途取得し、記録済みlocal pathへ配置してから、次で検証してください。
 
 ```bash
-python scripts/fetch_models.py --allow-missing
-python scripts/fetch_models.py --download --accept-third-party-licenses
+python scripts/fetch_models.py --models yolo26n yolov8n
 ```
 
-すべての重みはGit追跡と公開アーカイブの対象外です。
+過去との互換性で `fetch_models.py` という名前を残していますが、network機能と
+download modeはなく、file sizeとSHA-256だけを検証します。すべての重みはGit追跡と
+公開アーカイブの対象外です。
+
+YOLO evaluatorは既定で無効で、公開sourceにprovider固有実装はありません。過去の
+YOLO評価またはsurrogate最適化を再現するには、repository外で適法に用意したprovider
+と明示的な環境変数設定が必要です。実行前に
+[`ULTRALYTICS_BOUNDARY.md`](ULTRALYTICS_BOUNDARY.md)を確認してください。
 
 ## 5. COCO入力
 
@@ -316,6 +398,25 @@ UREC_CHARTER="$repro_dir/charter.yaml" \
 metrics、composite、annotationを入力としてCSV、JSON、PNG、TeXを生成します。
 生成物と論文原稿はこのコードリポジトリの配布対象外です。
 
+optimizerが使用していないv1xlの116画像について、校正済み高score判定閾値に
+固定されない標準COCO person bbox AP/ARを計算するには、local input生成後に次を
+実行します。
+
+```bash
+python sweep/coco_ap.py \
+  --dataset coco_person_v1xl --split dev --exclude-first 16 \
+  --models fasterrcnn detr \
+  --condition clean=datasets/coco_person_v1xl/composites/clean/dev \
+  --condition camo=datasets/coco_person_v1xl/composites/camo/dev \
+  --condition optimized_seed0=.local/R-0036/composites/optimized/dev \
+  --out .local/coco_ap_v1xl_eval116.json
+```
+
+JSONは集計AP/AR、件数、環境／model provenanceだけを含みます。prediction、COCO画像
+ID、filename、画像別結果は保存しません。`yolo`を `--models`へ追加するのは、
+`ULTRALYTICS_BOUNDARY.md`の適法な外部providerを設定した場合だけです。結果JSONは
+このrepositoryで配布しません。
+
 ## 9. コードアーカイブ
 
 cleanなコミットから次を実行します。
@@ -326,3 +427,14 @@ python scripts/make_release.py
 
 スクリプトは `git archive` からアーカイブを作り、秘密情報、画像、PDF、モデル重み、
 run結果、論文、ライセンス欠落がないか展開後に再検査してSHA-256を出力します。
+
+release PRをmergeした後、次のコマンドで正確なsource識別子を記録します。
+
+```bash
+git rev-parse HEAD
+git tag --points-at HEAD
+```
+
+論文と別depositには、40文字の完全なcommit SHAとrelease tagを記載します。
+depositが実在しDOIが公開状態で解決できるまでは、repository metadataへDOIを
+追加しないでください。

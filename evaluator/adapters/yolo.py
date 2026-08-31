@@ -1,49 +1,81 @@
-"""Holdout 2: YOLO (Ultralytics)。Evaluator 内でのみ使用。
+"""Disabled-by-default boundary for the historically recorded YOLO holdout.
 
-Ultralytics は原則 AGPL。内部評価アダプターに閉じ込め、
-商用製品への組み込みは別途ライセンス判断とする。
+No detector SDK or provider implementation is imported by this module. A user
+who has independently established lawful access may opt in by setting
+``MASK_EXTENT_YOLO_DETECTOR_FACTORY=module:function``. See
+``ULTRALYTICS_BOUNDARY.md`` for the provider contract and release policy.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import numpy as np
 
 from evaluator.adapters.base import Detection
+from governance.external_provider import load_external_factory
 
-# Ultralytics (COCO 80 クラス連番) → COCO カテゴリ ID (91 系) の標準マッピング
-COCO80_TO_COCO91 = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-    22, 23, 24, 25, 27, 28, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
-    43, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61,
-    62, 63, 64, 65, 67, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 84,
-    85, 86, 87, 88, 89, 90,
-]
+PROVIDER_ENV = "MASK_EXTENT_YOLO_DETECTOR_FACTORY"
 
 
 class YoloAdapter:
+    """Normalize an external detector provider to the evaluator contract."""
+
     name = "yolo26n"
     role = "holdout"
 
-    def __init__(self, weights: str = "models/yolo26n.pt") -> None:
-        self._weights = weights
-        self._model = None
+    def __init__(
+        self,
+        weights: str = "models/yolo26n.pt",
+        provider_options: Mapping | None = None,
+    ) -> None:
+        self._weights = Path(weights)
+        self._provider_options = dict(provider_options or {})
+        self._provider = None
 
     def load(self) -> None:
-        from ultralytics import YOLO
-
-        self._model = YOLO(self._weights)
+        if not self._weights.is_file():
+            raise RuntimeError(
+                f"external model file is missing: {self._weights}; this repository "
+                "does not download model weights"
+            )
+        factory = load_external_factory(PROVIDER_ENV)
+        provider = factory(
+            model_id=self.name,
+            weights_path=str(self._weights.resolve()),
+            inference_options=dict(self._provider_options),
+        )
+        if not callable(getattr(provider, "detect", None)):
+            raise RuntimeError("external detector provider must define detect(images)")
+        self._provider = provider
 
     def detect(self, images: list[np.ndarray]) -> list[list[Detection]]:
-        assert self._model is not None
-        out: list[list[Detection]] = []
-        for result in self._model.predict(list(images), verbose=False):
-            dets = []
-            for b in result.boxes:
-                cls80 = int(b.cls[0])
-                label = COCO80_TO_COCO91[cls80] if cls80 < len(COCO80_TO_COCO91) else -1
-                dets.append(Detection(
-                    box=tuple(map(float, b.xyxy[0].cpu().numpy())),
-                    score=float(b.conf[0]), label=label,
-                ))
-            out.append(dets)
-        return out
+        if self._provider is None:
+            raise RuntimeError("external detector provider is not loaded")
+        raw_batches = self._provider.detect(images)
+        if len(raw_batches) != len(images):
+            raise RuntimeError("external detector provider returned the wrong batch length")
+        return [[_as_detection(item) for item in batch] for batch in raw_batches]
+
+
+def _as_detection(item: Detection | Mapping) -> Detection:
+    """Accept the shared dataclass or a provider-neutral mapping.
+
+    Mapping labels are COCO category IDs (person is 1), not provider-specific
+    contiguous class indexes.
+    """
+
+    if isinstance(item, Detection):
+        return item
+    if not isinstance(item, Mapping):
+        raise RuntimeError("external detections must be Detection objects or mappings")
+    try:
+        box = tuple(float(value) for value in item["box"])
+        score = float(item["score"])
+        label = int(item["label"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError("invalid external detection mapping") from exc
+    if len(box) != 4:
+        raise RuntimeError("external detection box must contain four xyxy values")
+    return Detection(box=box, score=score, label=label)

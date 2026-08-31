@@ -5,6 +5,8 @@ notes:
   - All weights are excluded from Git and release archives.
   - SHA-256 values were verified against the files used for the reported runs.
   - Third-party licenses remain controlling; see THIRD_PARTY_NOTICES.md.
+  - YOLO loader and package fields describe reported-run provenance only; the
+    public runtime uses a disabled, provider-neutral external boundary.
 models:
   fasterrcnn_resnet50_fpn_v2:
     role: surrogate_and_evaluation
@@ -41,8 +43,10 @@ models:
 
   yolo26n:
     role: evaluation_holdout
-    loader: ultralytics.YOLO
-    package: {name: ultralytics, version: "8.4.118"}
+    reported_run_loader: ultralytics.YOLO
+    reported_run_package: {name: ultralytics, version: "8.4.118"}
+    public_runtime_provider: MASK_EXTENT_YOLO_DETECTOR_FACTORY
+    public_runtime_enabled: false
     source_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt
     local_path: models/yolo26n.pt
     size_bytes: 5544453
@@ -58,8 +62,10 @@ models:
 
   yolov8n:
     role: optimization_surrogate
-    loader: ultralytics.YOLO
-    package: {name: ultralytics, version: "8.4.118"}
+    reported_run_loader: ultralytics.YOLO
+    reported_run_package: {name: ultralytics, version: "8.4.118"}
+    public_runtime_provider: MASK_EXTENT_YOLO_SURROGATE_FACTORY
+    public_runtime_enabled: false
     source_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt
     local_path: models/yolov8n.pt
     size_bytes: 6549796
