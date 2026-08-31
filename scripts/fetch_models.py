@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Verify or explicitly download the non-redistributed YOLO weight files."""
+"""Verify locally supplied, non-redistributed model files.
+
+Despite the historical filename, this command performs no network access and
+has no download mode. Acquisition and license review are deliberately outside
+the public package boundary; see ULTRALYTICS_BOUNDARY.md.
+"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-import os
-import urllib.request
 from pathlib import Path
 
 import yaml
@@ -23,33 +26,13 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download(url: str, destination: Path) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    partial = destination.with_suffix(destination.suffix + ".part")
-    if partial.exists():
-        partial.unlink()
-    try:
-        with urllib.request.urlopen(url) as response, partial.open("wb") as output:
-            while block := response.read(1024 * 1024):
-                output.write(block)
-        os.replace(partial, destination)
-    finally:
-        if partial.exists():
-            partial.unlink()
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--download", action="store_true")
-    parser.add_argument("--accept-third-party-licenses", action="store_true")
+    parser = argparse.ArgumentParser(
+        description="Verify model files that the user has already obtained"
+    )
     parser.add_argument("--allow-missing", action="store_true")
     parser.add_argument("--models", nargs="*", default=["yolo26n", "yolov8n"])
     args = parser.parse_args()
-    if args.download and not args.accept_third_party_licenses:
-        raise SystemExit(
-            "Downloading requires --accept-third-party-licenses after reviewing "
-            "THIRD_PARTY_NOTICES.md"
-        )
 
     specs = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))["models"]
     failures = []
@@ -59,12 +42,9 @@ def main() -> None:
             continue
         spec = specs[model_id]
         if "local_path" not in spec:
-            failures.append(f"{model_id}: managed by its library cache, no local_path")
+            failures.append(f"{model_id}: managed externally, no local_path to verify")
             continue
         path = REPO / spec["local_path"]
-        if not path.exists() and args.download:
-            print(f"downloading {model_id} from {spec['source_url']}")
-            download(spec["source_url"], path)
         if not path.exists():
             failures.append(f"{model_id}: missing {path.relative_to(REPO)}")
             continue

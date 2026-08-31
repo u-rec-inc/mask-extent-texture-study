@@ -80,8 +80,18 @@ class HeuristicPlanner(BasePlanner):
     ]
 
     def propose(self, ctx: PlannerContext) -> dict:
-        idx = (ctx.next_hypothesis_seq - 1) % len(self.SEQUENCE)
-        spec = self.SEQUENCE[idx]
+        # The public runtime does not bundle the historical dense-detector
+        # provider. Keep those recorded plans readable, but do not propose one
+        # unless a user explicitly configured an external provider boundary.
+        if os.environ.get("MASK_EXTENT_YOLO_SURROGATE_FACTORY"):
+            available = self.SEQUENCE
+        else:
+            available = [
+                item for item in self.SEQUENCE
+                if item["generator_params"].get("surrogate") == "fasterrcnn"
+            ]
+        idx = (ctx.next_hypothesis_seq - 1) % len(available)
+        spec = available[idx]
         params = dict(spec["generator_params"])
         # UREC_HEURISTIC_PARAMS_JSON: スモークテスト用のコスト削減フック (人間/テスト専用)
         override = os.environ.get("UREC_HEURISTIC_PARAMS_JSON")

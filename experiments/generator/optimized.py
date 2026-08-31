@@ -6,10 +6,10 @@
   surrogate="fasterrcnn" (既定):
     Faster R-CNN の RoI person ロジット抑圧 (+ 任意で RPN objectness)。
     logit レベル損失で softmax 飽和を回避する (CW/UPC 系の定式化)。
-  surrogate="yolov8n":
-    Thys et al. 2019 (CVPRW) 型の再現。単段検出器の全アンカーに対し
-    person クラススコアの上位件を抑圧する dense loss。
-    sigmoid 出力を logit 逆変換して飽和を回避する。
+  surrogate="yolov8n" (historical parameter name):
+    Thys et al. 2019 (CVPRW) 型のdense loss。公開packageはmodel SDKを含まず、
+    外部providerが返すperson score上位件を抑圧する。providerは利用者が明示的に
+    環境変数で指定し、このrepository外で管理する。
   surrogate="ensemble":
     両者の加重和 (UPC のマルチモデル同時最適化に相当)。
 
@@ -35,6 +35,7 @@ from __future__ import annotations
 import numpy as np
 
 from experiments.generator.base import GenContext, PatternSpec
+from governance.external_provider import load_external_factory
 
 DEFAULT_PARAMS = {
     "steps": 100,
@@ -70,8 +71,7 @@ DEFAULT_PARAMS = {
     "noise_std": 0.0,           # 合成後ガウスノイズ σ ([0,1] スケール)
 }
 
-_YOLO_PERSON_CLS_OFFSET = 4   # 出力プレーン [cx cy w h] + 80cls の先頭位置
-_YOLO_PERSON_INDEX = 0        # COCO80 の person
+EXTERNAL_SURROGATE_PROVIDER_ENV = "MASK_EXTENT_YOLO_SURROGATE_FACTORY"
 
 
 class OptimizedGenerator:
@@ -87,10 +87,13 @@ class OptimizedGenerator:
         device = "cuda" if torch.cuda.is_available() else "cpu"
 
         use_frcnn = p["surrogate"] in ("fasterrcnn", "ensemble")
-        use_yolo = p["surrogate"] in ("yolov8n", "ensemble")
+        use_external_dense = p["surrogate"] in ("yolov8n", "ensemble")
 
         model = _load_surrogate(device) if use_frcnn else None
-        yolo_core = _load_yolo_surrogate(p["yolo_weights"], device) if use_yolo else None
+        dense_provider = (
+            _load_external_dense_surrogate(p["yolo_weights"], device)
+            if use_external_dense else None
+        )
 
         rpn_hook = None
         if use_frcnn and p["rpn_weight"] > 0:
@@ -172,13 +175,13 @@ class OptimizedGenerator:
             frcnn_loss = (torch.stack(det_terms).mean()
                           if det_terms else torch.zeros((), device=device))
 
-            if use_yolo:
+            if use_external_dense:
                 batch = _letterbox_batch(
                     composites, int(p["yolo_imgsz"]), rng=rng,
                     random_offsets=bool(p["yolo_random_offsets"]),
                     scale_jitter=float(p["yolo_scale_jitter"]))
-                yolo_loss = _yolo_dense_person_loss(
-                    yolo_core, batch, topk=int(p["yolo_topk"]),
+                yolo_loss = _external_dense_person_loss(
+                    dense_provider, batch, topk=int(p["yolo_topk"]),
                     logit_space=bool(p["yolo_logit_space"]))
 
             if p["surrogate"] == "fasterrcnn":
@@ -297,7 +300,7 @@ def _letterbox_batch(composites: list, imgsz: int, rng=None, random_offsets: boo
                      scale_jitter: float = 0.0):
     """可変サイズ画像を固定キャンバスへ微分可能に letterbox し、積層する。
 
-    ultralytics の前処理 (アスペクト比保持 + 114 パディング) の代理。
+    報告時pipelineの前処理 (アスペクト比保持 + 114 パディング) の代理。
     random_offsets=True でキャンバス内の配置をランダム化する。
     固定配置で最適化するとアンカー格子の位置アラインメントに過学習し、
     評価器の stride パディング (数 px のずれ) で効果が消失することが
@@ -330,18 +333,25 @@ def _letterbox_batch(composites: list, imgsz: int, rng=None, random_offsets: boo
     return torch.stack(resized)
 
 
-def _yolo_dense_person_loss(core, batch, topk: int, logit_space: bool):
-    """Thys 2019 型 dense loss: 全アンカーの person スコア上位件を抑圧。
+def _external_dense_person_loss(provider, batch, topk: int, logit_space: bool):
+    """Suppress top person probabilities from a provider-neutral interface.
 
-    ultralytics 検出モデルの生出力 (B, 4+80, N) から person 平面を取り出す。
-    eval モードのクラス出力は sigmoid 済みなので、logit_space=True で
-    逆変換し飽和を回避する (FRCNN の logit 損失と同じ動機)。
+    ``provider.dense_person_scores(batch)`` must return a differentiable
+    ``(B, N)`` tensor of probabilities in ``[0, 1]``. Provider-specific output
+    decoding belongs outside this public package.
     """
     import torch
 
-    out = core(batch)
-    pred = out[0] if isinstance(out, (list, tuple)) else out
-    person = pred[:, _YOLO_PERSON_CLS_OFFSET + _YOLO_PERSON_INDEX, :]  # (B, N)
+    person = provider.dense_person_scores(batch)
+    if not isinstance(person, torch.Tensor) or person.ndim != 2:
+        raise RuntimeError(
+            "external surrogate provider must return a (B, N) torch.Tensor"
+        )
+    if person.shape[0] != batch.shape[0] or person.shape[1] < 1:
+        raise RuntimeError("external surrogate provider returned an invalid score shape")
+    detached = person.detach()
+    if not torch.isfinite(detached).all() or detached.min() < 0 or detached.max() > 1:
+        raise RuntimeError("external surrogate scores must be finite probabilities in [0, 1]")
     if logit_space:
         s = person.clamp(1e-6, 1.0 - 1e-6)
         person = torch.log(s) - torch.log1p(-s)
@@ -449,13 +459,24 @@ def _load_surrogate(device: str):
     return model
 
 
-def _load_yolo_surrogate(weights: str, device: str):
-    """許可リスト上の第2 surrogate (yolov8n) をロードする。holdout とは別重み。"""
-    import torch
-    from ultralytics import YOLO
+def _load_external_dense_surrogate(weights: str, device: str):
+    """Load an explicitly selected provider kept outside this repository."""
+    from pathlib import Path
 
-    core = YOLO(weights).model
-    core.eval().to(device)
-    for param in core.parameters():
-        param.requires_grad_(False)
-    return core
+    path = Path(weights)
+    if not path.is_file():
+        raise RuntimeError(
+            f"external model file is missing: {path}; this repository does not "
+            "download model weights"
+        )
+    factory = load_external_factory(EXTERNAL_SURROGATE_PROVIDER_ENV)
+    provider = factory(
+        model_id="yolov8n",
+        weights_path=str(path.resolve()),
+        device=device,
+    )
+    if not callable(getattr(provider, "dense_person_scores", None)):
+        raise RuntimeError(
+            "external surrogate provider must define dense_person_scores(batch)"
+        )
+    return provider

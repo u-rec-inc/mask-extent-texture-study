@@ -2,8 +2,11 @@
 
 - English (primary) / [日本語](#日本語)
 
-**U-Rec Inc.** administers and grants commercial permissions for this project.
-U-Rec Inc. is the contracting party for any commercial license.
+**U-Rec Inc.** administers commercial-permission inquiries for this project
+and is the contracting party for any commercial license. Any permission is
+limited to material for which U-Rec Inc. owns, or is expressly authorized to
+license, the relevant rights. Availability and scope are confirmed case by
+case; this document is not itself a commercial permission.
 
 The public licenses for this project cover noncommercial use. Before using the
 project for a commercial product, paid service, commercial contract work,
@@ -17,9 +20,10 @@ contract terms. In the initial inquiry, include only the user or organization,
 intended use, distribution model, and project components you expect to use.
 
 Permission from U-Rec Inc. does not include rights to Ultralytics, PyTorch,
-Hugging Face models, COCO images, or any other third-party material. In
-particular, commercial use of the Ultralytics integration or weights requires
-a separate review of Ultralytics' terms.
+Hugging Face models, COCO images, external contributions that U-Rec is not
+authorized to relicense, or any other third-party material. No Ultralytics
+integration or weights are included in the public package. See
+`ULTRALYTICS_BOUNDARY.md` for the conservative technical release gate.
 
 ---
 
@@ -27,8 +31,10 @@ a separate review of Ultralytics' terms.
 
 ## 商用利用について
 
-本プロジェクトに関する商用利用許諾は **U-Rec Inc.** が発行・管理します。
-商用許諾の契約主体はU-Rec Inc.です。
+本projectの商用許諾相談は **U-Rec Inc.** が管理し、商用許諾契約の主体は
+U-Rec Inc.です。許諾対象は、U-Rec Inc.が該当権利を保有するか、明示的に許諾する
+権限を持つmaterialに限ります。許諾可能性と範囲は案件ごとに確認し、この文書自体は
+商用許諾を構成しません。
 
 本プロジェクトの公開ライセンスは非商用利用を対象としています。営利製品、
 有償サービス、商用受託、社内の商用開発その他の商用目的で利用する場合は、
@@ -40,6 +46,7 @@ Issueは公開されるため、顧客名、機密情報、契約条件を投稿
 最初の連絡では、利用主体、想定用途、配布形態、利用予定コンポーネントだけを
 記載してください。
 
-U-Rec Inc.からの許諾には、Ultralytics、PyTorch、Hugging Faceモデル、
-COCO画像その他の第三者権利は含まれません。とくにUltralytics連携や重みを
-商用利用する場合は、Ultralytics側のライセンスも別途確認してください。
+U-Rec Inc.からの許諾には、Ultralytics、PyTorch、Hugging Face model、COCO画像、
+U-Recが再許諾権限を持たない外部寄与、その他の第三者権利は含まれません。公開
+packageにはUltralytics連携やweightを収録していません。保守的な技術release gateは
+`ULTRALYTICS_BOUNDARY.md`を参照してください。

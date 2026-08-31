@@ -1,13 +1,15 @@
-# データ許可リスト
-# このリストにないデータはローダが拒否する。追加は人間承認が必要。
-# エージェントはこのファイルを変更できない (protected path)。
+# Data allowlist. The loader rejects unlisted datasets; additions require human
+# approval. `third_party_restricted` is true when source terms or this project's
+# publication policy prohibit redistributing the underlying payload.
+# データ許可リスト。このリストにないデータはローダが拒否し、追加には人間承認が
+# 必要。エージェントからは変更できないprotected path。
 
 datasets:
   - id: synthetic_dev_v1
     type: synthetic_rendered
     manifest: datasets/manifests/synthetic_dev_v1.yaml
     source: datasets/tools/make_synthetic.py
-    nii_derived: false
+    third_party_restricted: false
     approved_by: human
     approved_on: "2026-08-12"
     notes: 実在人物・実在衣類デザインを含まない手続き生成シーン。配管検証とPoC用。
@@ -16,7 +18,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v1.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-13"
     notes: >-
@@ -28,7 +30,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v2.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-14"
     notes: >-
@@ -40,7 +42,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v3.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-15"
     notes: >-
@@ -52,7 +54,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v4.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-15"
     notes: >-
@@ -64,7 +66,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v5.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-15"
     notes: >-
@@ -76,7 +78,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v6.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-15"
     notes: >-
@@ -88,7 +90,7 @@ datasets:
     type: real_images_coco
     manifest: datasets/manifests/coco_person_v1xl.yaml
     source: datasets/tools/make_coco_person.py
-    nii_derived: false
+    third_party_restricted: true
     approved_by: human
     approved_on: "2026-08-15"
     notes: >-

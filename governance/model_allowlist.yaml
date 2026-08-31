@@ -24,25 +24,27 @@ models:
     planner_visibility: hidden
 
   - id: yolo26n
-    role: holdout              # リアルタイム検出器への転移確認。Evaluator のみ。
+    role: holdout              # 報告時の転移確認に使用したprovenance record。
     source: ultralytics
     weights: models/yolo26n.pt
     source_url: https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt
     sha256: 9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef
-    package: {name: ultralytics, version: "8.4.118"}
-    enabled: true
+    reported_run_package: {name: ultralytics, version: "8.4.118"}
+    provider_boundary: MASK_EXTENT_YOLO_DETECTOR_FACTORY
+    enabled: false             # 公開runtimeでは外部provider未設定のため無効。
     planner_visibility: hidden
 
   - id: yolov8n
     role: surrogate            # 第2 surrogate。Thys 2019/UPC 系の単段検出器攻撃を再現するため追加。
     source: ultralytics        # 2026-08-13 人間承認 (ユーザー依頼: 公開論文の再現実装)。
     weights: models/yolov8n.pt # ファイル固定 (sha256: f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36)
-    package: {name: ultralytics, version: "8.4.118"}
-    enabled: true
+    reported_run_package: {name: ultralytics, version: "8.4.118"}
+    provider_boundary: MASK_EXTENT_YOLO_SURROGATE_FACTORY
+    enabled: false             # 公開runtimeでは外部provider未設定のため無効。
     planner_visibility: aggregate_only
     notes: >-
       AGPL-3.0表示の外部重み。holdoutのyolo26nとは別重み・別世代。
-      重みは配布せず、利用者が第三者条件に従って取得する。
+      報告時provenanceとして保持するが、provider実装と重みは配布しない。
 
   - id: dev_blob
     role: dev_only             # 配管スモーク専用。受け入れ判定には使用不可。

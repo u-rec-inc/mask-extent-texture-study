@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import jsonschema
@@ -14,14 +16,19 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 REQUIRED = {
+    "ARCHIVAL_DEPOSIT.md",
+    "PROVENANCE.md",
     "LICENSE",
     "LICENSES/CC-BY-NC-4.0.txt",
     "LICENSE_SCOPE.md",
     "NOTICE",
     "CITATION.cff",
+    "COMMERCIAL_USE.md",
+    "CONTRIBUTING.md",
     "RESPONSIBLE_USE.md",
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",
+    "ULTRALYTICS_BOUNDARY.md",
     "REPRODUCIBILITY.md",
     "requirements/research-cu126-legacy.lock",
     "requirements/security-baseline.txt",
@@ -62,7 +69,13 @@ SECRET_PATTERNS = {
 }
 PROHIBITED_PUBLIC_REFERENCES = {
     "unrelated institution acronym": re.compile(
-        (r"\b" + "N" + "II" + r"\b").encode(), re.IGNORECASE
+        (
+            r"(?<![A-Za-z0-9])"
+            + "N"
+            + "II"
+            + r"(?![A-Za-z0-9])"
+        ).encode(),
+        re.IGNORECASE,
     ),
     "unrelated institution name": re.compile(
         ("国立" + "情報学" + "研究所").encode("utf-8")
@@ -81,17 +94,67 @@ UNSUPPORTED_RUNTIME_PINS = {
     "transformers==4.49.0",
 }
 BILINGUAL_PUBLIC_DOCS = {
+    "ARCHIVAL_DEPOSIT.md",
     "README.md",
     "CITATION.md",
     "COMMERCIAL_USE.md",
     "CONTRIBUTING.md",
     "LICENSE_SCOPE.md",
+    "PROVENANCE.md",
     "REPRODUCIBILITY.md",
     "RESPONSIBLE_USE.md",
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",
+    "ULTRALYTICS_BOUNDARY.md",
     "infra/aws/README.md",
 }
+PUBLIC_RUNTIME_PREFIXES = {
+    "agent",
+    "datasets",
+    "evaluator",
+    "experiments",
+    "governance",
+    "scripts",
+    "sweep",
+}
+FORBIDDEN_RUNTIME_DISTRIBUTIONS = {"ultralytics", "ultralytics-thop"}
+
+
+def _requirement_name(requirement: str) -> str:
+    """Extract a normalized distribution name without importing packaging."""
+
+    name = re.split(r"[<>=!~;\[\s]", requirement.strip(), maxsplit=1)[0]
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _forbidden_imports(path: Path) -> set[str]:
+    """Return prohibited literal imports in a public runtime Python file."""
+
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except (SyntaxError, UnicodeDecodeError):
+        return set()
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        names: list[str] = []
+        if isinstance(node, ast.Import):
+            names.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.append(node.module)
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "import_module"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            names.append(node.args[0].value)
+        for name in names:
+            root = name.split(".", maxsplit=1)[0]
+            if _requirement_name(root) in FORBIDDEN_RUNTIME_DISTRIBUTIONS:
+                found.add(root)
+    return found
 
 
 def relative_files(root: Path) -> list[Path]:
@@ -146,6 +209,13 @@ def audit(root: Path) -> list[str]:
             errors.append("internal publication audit included")
 
         path = root / rel
+        if (
+            rel.suffix.lower() == ".py"
+            and rel.parts
+            and rel.parts[0] in PUBLIC_RUNTIME_PREFIXES
+        ):
+            for imported in sorted(_forbidden_imports(path)):
+                errors.append(f"prohibited public runtime import {imported}: {name}")
         if rel.suffix.lower() in TEXT_SUFFIXES and path.stat().st_size <= 2_000_000:
             data = path.read_bytes()
             for label, pattern in SECRET_PATTERNS.items():
@@ -167,6 +237,20 @@ def audit(root: Path) -> list[str]:
         ]
         if len(notices) < 3:
             errors.append("NOTICE must contain the required attribution lines")
+
+    if "CONTRIBUTING.md" in names:
+        contribution_policy = (root / "CONTRIBUTING.md").read_text(encoding="utf-8").lower()
+        for marker in (
+            "does not currently accept external pull requests",
+            "contributor license agreement",
+        ):
+            if marker not in contribution_policy:
+                errors.append(f"external contribution gate missing: {marker}")
+
+    if "COMMERCIAL_USE.md" in names:
+        commercial_policy = (root / "COMMERCIAL_USE.md").read_text(encoding="utf-8")
+        if "limited to material for which U-Rec Inc. owns" not in commercial_policy:
+            errors.append("commercial permission scope is not limited to U-Rec rights")
 
     for name in sorted(BILINGUAL_PUBLIC_DOCS & names):
         text = (root / name).read_text(encoding="utf-8")
@@ -200,6 +284,76 @@ def audit(root: Path) -> list[str]:
                 errors.append(f"CITATION.cff missing {key}")
         if citation.get("license") != "PolyForm-Noncommercial-1.0.0":
             errors.append("CITATION.cff license does not match software license")
+
+    if "pyproject.toml" in names:
+        try:
+            project_metadata = tomllib.loads(
+                (root / "pyproject.toml").read_text(encoding="utf-8")
+            )
+        except tomllib.TOMLDecodeError as exc:
+            errors.append(f"invalid pyproject.toml: {exc}")
+        else:
+            project = project_metadata.get("project", {})
+            requires_python = project.get("requires-python")
+            if requires_python != ">=3.12":
+                errors.append(
+                    "pyproject.toml requires-python must be >=3.12 for pinned dependencies"
+                )
+            dependency_groups = [project.get("dependencies", [])]
+            dependency_groups.extend(
+                project.get("optional-dependencies", {}).values()
+            )
+            for dependency in (
+                item for group in dependency_groups for item in group
+            ):
+                if _requirement_name(dependency) in FORBIDDEN_RUNTIME_DISTRIBUTIONS:
+                    errors.append(
+                        "prohibited provider dependency in public package: "
+                        f"{dependency}"
+                    )
+
+    security_baseline = "requirements/security-baseline.txt"
+    if security_baseline in names:
+        for line in (root / security_baseline).read_text(encoding="utf-8").splitlines():
+            requirement = line.strip()
+            if not requirement or requirement.startswith("#"):
+                continue
+            if _requirement_name(requirement) in FORBIDDEN_RUNTIME_DISTRIBUTIONS:
+                errors.append(
+                    "prohibited provider dependency in security baseline: "
+                    f"{requirement}"
+                )
+
+    ci_workflow = ".github/workflows/ci.yml"
+    if ci_workflow in names:
+        ci_text = (root / ci_workflow).read_text(encoding="utf-8").lower()
+        if "ultralytics" in ci_text:
+            errors.append("CI must not install or reference the separated provider package")
+        if "requirements/research-cu126-legacy.lock" in ci_text:
+            errors.append("CI must not install the legacy reproduction environment")
+
+    for provider_config in (
+        "evaluator/evaluator_config.yaml",
+        "governance/model_allowlist.yaml",
+    ):
+        if provider_config not in names:
+            continue
+        config = yaml.safe_load((root / provider_config).read_text(encoding="utf-8"))
+        for model in config.get("models", []):
+            if str(model.get("id", "")).lower().startswith("yolo") and model.get("enabled"):
+                errors.append(
+                    "external-provider model must be disabled by default: "
+                    f"{model['id']} ({provider_config})"
+                )
+
+    verifier = "scripts/fetch_models.py"
+    if verifier in names:
+        verifier_text = (root / verifier).read_text(encoding="utf-8")
+        for marker in ("urllib.request", "urlopen(", 'add_argument("--download"'):
+            if marker in verifier_text:
+                errors.append(
+                    f"model verifier contains prohibited download capability: {marker}"
+                )
 
     if "reproducibility/models.yaml" in names:
         model_data = yaml.safe_load(

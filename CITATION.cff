@@ -1,7 +1,9 @@
 cff-version: 1.2.0
 message: >-
   If you use this software or its methods, cite this repository using these
-  metadata and include the release tag or commit SHA you used.
+  metadata and include the release tag and full commit SHA you used. The
+  research paper and aggregate archival deposit are separate works; their DOI
+  is pending and must not be inferred from this software citation.
 title: "mask-extent-texture-study"
 type: software
 authors:

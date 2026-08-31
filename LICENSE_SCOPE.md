@@ -37,14 +37,17 @@ Suggested attribution:
 
 ## Commercial use
 
-Commercial use is outside the public licenses. **U-Rec Inc.** issues commercial
-permissions, proposes their terms, and acts as the contracting party for this
-project. Contact U-Rec Inc. before use to discuss and enter into a separate
-agreement. Use the repository issue tracker without including confidential
-information.
+Commercial use is outside the public licenses. **U-Rec Inc.** handles
+commercial-permission inquiries and acts as the contracting party, but may
+license only material for which it owns or is authorized to license the
+relevant rights. Contact U-Rec Inc. before use to determine availability and,
+if available, enter into a separate agreement. Use the repository issue
+tracker without including confidential information.
 
 A commercial permission from this project does not include third-party rights
 to Ultralytics, model weights, COCO images, or similar materials.
+The public package contains no Ultralytics integration; see
+`ULTRALYTICS_BOUNDARY.md`.
 
 ## Exclusions
 
@@ -90,13 +93,15 @@ NonCommercial 4.0 International (CC BY-NC 4.0)** を適用します。正式条�
 
 ## 商用利用
 
-商用利用は公開ライセンスの対象外です。本プロジェクトに関する商用利用許諾の
-発行、条件提示および契約の主体は **U-Rec Inc.** です。利用開始前にU-Rec Inc.
-との別途相談・契約が必要です。機密情報を含めず、リポジトリのIssueから
-連絡してください。
+商用利用は公開ライセンスの対象外です。本projectの商用許諾相談と契約の主体は
+**U-Rec Inc.** ですが、U-Recが権利を保有するか許諾権限を持つmaterialだけを
+許諾できます。利用開始前に許諾可能性を相談し、可能な場合は別途契約してください。
+機密情報を含めず、repositoryのIssueから連絡してください。
 
 本プロジェクトから商用許諾を得ても、Ultralytics、モデル重み、COCO画像等の
 第三者権利は含まれません。
+公開packageにはUltralytics連携を収録していません。詳細は
+`ULTRALYTICS_BOUNDARY.md`を参照してください。
 
 ## 適用除外
 
